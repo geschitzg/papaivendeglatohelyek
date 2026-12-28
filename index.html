@@ -5,25 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pápa – Vendéglátóhelyek interaktív térképe</title>
 
-  <!-- Tailwind CSS CDN (integrity/crossorigin nélkül) -->
+  <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Leaflet 1.9.4 CSS (integrity/crossorigin nélkül) -->
+  <!-- Leaflet 1.9.4 CSS -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
-    /* Alap viewport elrendezés */
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
+      min-height: 100vh;
       overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #f1f5f9;
     }
 
-    /* Fix felső fejléc */
     #app-header {
       position: fixed;
       top: 0;
@@ -33,7 +32,6 @@
       z-index: 1000;
     }
 
-    /* Fix bal oldalsáv (asztali nézet) */
     #sidebar {
       position: fixed;
       top: 64px;
@@ -47,7 +45,6 @@
       transition: transform 0.22s ease-in-out;
     }
 
-    /* Fix térkép konténer */
     #map-container {
       position: fixed;
       top: 64px;
@@ -63,13 +60,13 @@
     #map {
       position: absolute;
       inset: 0;
-      width: 100%;
-      height: 100%;
-      min-height: 550px;
+      width: 100% !important;
+      height: 100% !important;
+      min-height: 550px !important;
+      z-index: 1;
       background-color: #e2e8f0;
     }
 
-    /* Mobil nézet (<768px) */
     @media (max-width: 767px) {
       #sidebar {
         width: 88vw;
@@ -82,12 +79,12 @@
       }
       #map-container {
         left: 0;
-        width: 100%;
+        width: 100% !important;
       }
     }
 
-    /* Egyedi számozott kör alakú térképjelölő */
     .custom-marker-icon {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -105,9 +102,9 @@
     .custom-marker-icon:hover {
       transform: scale(1.18);
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.48);
+      z-index: 1000 !important;
     }
 
-    /* Finom görgetősáv */
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -122,7 +119,6 @@
       background: #94a3b8;
     }
 
-    /* Leaflet popup finomhangolás */
     .leaflet-popup-content-wrapper {
       border-radius: 14px;
       padding: 2px;
@@ -156,7 +152,7 @@
 
       <div class="min-w-0">
         <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Pápa – Vendéglátóhelyek interaktív térképe</h1>
-        <p class="text-[11px] text-slate-300 truncate hidden sm:block">Kocsmák, éttermek, gyorséttermek, kávézók és sportbüfék térképe</p>
+        <p class="text-[11px] text-slate-300 truncate hidden sm:block">Kocsmák, éttermek, gyorséttermek, kávézók és megszűnt helyek</p>
       </div>
     </div>
 
@@ -283,6 +279,7 @@
   <main id="map-container">
     <div id="map"></div>
 
+    <!-- Térkép állapot sáv -->
     <div
       id="map-status-banner"
       class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-[600] max-w-[92%] md:max-w-md bg-white/95 border border-amber-300 text-amber-900 px-4 py-2.5 rounded-xl shadow-lg text-xs flex items-center gap-2.5 backdrop-blur-sm"
@@ -294,192 +291,204 @@
     </div>
   </main>
 
-  <!-- Leaflet 1.9.4 JS (integrity/crossorigin nélkül) -->
+  <!-- Leaflet 1.9.4 JS -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
     const CATEGORIES = {
-      pub: { id: 'pub', shortLabel: 'Kocsmák & Bárok', color: '#2563eb' },
-      restaurant: { id: 'restaurant', shortLabel: 'Éttermek', color: '#dc2626' },
-      fastfood: { id: 'fastfood', shortLabel: 'Gyorséttermek', color: '#ea580c' },
-      cafe: { id: 'cafe', shortLabel: 'Kávézók & Fagyi', color: '#db2777' },
-      sport: { id: 'sport', shortLabel: 'Sport & Egyéb', color: '#16a34a' },
-      uncertain: { id: 'uncertain', shortLabel: '✝ Bezárt / Megszűnt', color: '#0f172a' }
+      pub: { id: 'pub', label: 'Kocsmák, sörözők, bárok, klubok', shortLabel: 'Kocsmák & Bárok', color: '#2563eb' },
+      restaurant: { id: 'restaurant', label: 'Éttermek, vendéglők, bisztrók', shortLabel: 'Éttermek', color: '#dc2626' },
+      fastfood: { id: 'fastfood', label: 'Gyorséttermek, pizzériák, büfék', shortLabel: 'Gyorséttermek', color: '#ea580c' },
+      cafe: { id: 'cafe', label: 'Kávézók, cukrászdák, fagyizók', shortLabel: 'Kávézók & Fagyi', color: '#db2777' },
+      sport: { id: 'sport', label: 'Sportlétesítményi és egyéb büfék', shortLabel: 'Sport & Egyéb', color: '#16a34a' },
+      uncertain: { id: 'uncertain', label: 'Bezárt / megszűnt helyek', shortLabel: '✝ Bezárt / Megszűnt', color: '#0f172a' }
     };
 
-    const ALCOHOL_IDS = new Set([
-      '1','2','3','4','5','6','7','8','9','10','11','12','13','14',
-      '16','17','18','19','20','21','23','24','26','27','28','29','30','32','34',
-      'B1','B3','B5','M2','M3','M5','66','68','69','70','B8',
-      'U30','U31','U36','U67','U72','U76','U85'
-    ]);
-    const AFTER20_IDS = new Set([]);
-
+    // Mind a 168 vendéglátóhely (papa_vendeglatok_koord.json alapján, U98 és egyéb purged/törölt ID-k nélkül)
     const VENUES = [
-      { num: '1', name: 'A Nyolc – Nekünk Nyolc', category: 'pub', address: 'Nyolcadik u. 1.', note: '', lat: 47.333639, lng: 17.483733 },
-      { num: '2', name: 'Aréna Music Pub', category: 'pub', address: 'Korvin u. 16.', note: '', lat: 47.329377, lng: 17.46301 },
-      { num: '3', name: 'Borpatika Szeszcentrum', category: 'pub', address: 'Fő u. 18.', note: '', lat: 47.329585, lng: 17.468444 },
-      { num: '4', name: 'Csobolyó Italüzlet', category: 'pub', address: 'Március 15. tér 8.', note: '', lat: 47.327618, lng: 17.468144 },
-      { num: '5', name: 'Fekete Lyuk – Black Hole Pub', category: 'pub', address: 'Korvin u. 19.', note: '', lat: 47.32929, lng: 17.462865 },
-      { num: '6', name: 'Klastrom Borozó', category: 'pub', address: 'Kígyó u. 19.', note: '', lat: 47.331508, lng: 17.462838 },
-      { num: '7', name: 'Kocsis Söröző és Pizzéria', category: 'pub', address: 'Esterházy út 29.', note: '', lat: 47.339899, lng: 17.459893 },
-      { num: '8', name: 'Kultúrkocsma', category: 'pub', address: 'Erzsébet liget 1.', note: '', lat: 47.333795, lng: 17.461873 },
-      { num: '9', name: 'Lila Akác Söröző', category: 'pub', address: 'László Miklós u. 21.', note: '', lat: 47.333442, lng: 17.459121 },
-      { num: '10', name: 'Oázis Bisztró', category: 'pub', address: 'Kopja u. 1.', note: '', lat: 47.305411, lng: 17.493185 },
-      { num: '11', name: 'Reaktor Romoskocsma', category: 'pub', address: 'Várkert út 2.', note: '', lat: 47.333704, lng: 17.472714 },
-      { num: '12', name: 'Sakáltanya', category: 'pub', address: 'Erkel Ferenc u. 23.', note: '', lat: 47.325552, lng: 17.457823 },
-      { num: '13', name: 'Somló Borozó', category: 'pub', address: 'Jókai Mór u. 72.', note: '', lat: 47.32364, lng: 17.474238 },
-      { num: '14', name: 'Vadkacsa Büfé', category: 'pub', address: 'Somlai út 27.', note: '', lat: 47.320956, lng: 17.468433 },
-      { num: '16', name: 'Bisztró de la Place', category: 'restaurant', address: 'Fő tér 21.', note: '', lat: 47.33081, lng: 17.465118 },
-      { num: '17', name: 'Camping Oázis Étterem', category: 'restaurant', address: 'Várkert út 7.', note: '', lat: 47.338266, lng: 17.473766 },
-      { num: '18', name: 'Déli 12', category: 'restaurant', address: 'Celli út 88/A', note: '', lat: 47.323669, lng: 17.449808 },
-      { num: '19', name: 'Gambrinus Étterem', category: 'restaurant', address: 'Árok u. 20.', note: '', lat: 47.326425, lng: 17.465301 },
-      { num: '20', name: 'Gólyafészek Vendéglő', category: 'restaurant', address: 'Jókai Mór u. 45.', note: '', lat: 47.323814, lng: 17.47413 },
-      { num: '21', name: 'Gróf11 Étterem', category: 'restaurant', address: 'Gróf út 11.', note: '', lat: 47.332817, lng: 17.472221 },
-      { num: '23', name: 'Intro Café & Restaurant', category: 'restaurant', address: 'Kossuth Lajos u. 22.', note: '', lat: 47.328981, lng: 17.467285 },
-      { num: '24', name: 'Jack Bár és Konyhája', category: 'restaurant', address: 'Fő tér 12.', note: '', lat: 47.331363, lng: 17.467071 },
-      { num: '26', name: 'Kissétterem', category: 'restaurant', address: 'Pápai út 21.', note: '', lat: 47.297037, lng: 17.443575 },
-      { num: '27', name: 'Korvin Étterem', category: 'restaurant', address: 'Korvin u. 16–18.', note: '', lat: 47.329334, lng: 17.463359 },
-      { num: '28', name: 'RedBox Étterem & Pub', category: 'restaurant', address: 'Kossuth Lajos u. 34.', note: '', lat: 47.328054, lng: 17.468036 },
-      { num: '29', name: 'Sultan Ahmet Restaurant & Café', category: 'restaurant', address: 'Fő tér 15.', note: '', lat: 47.330614, lng: 17.466373 },
-      { num: '30', name: 'Várkert Étterem', category: 'restaurant', address: 'Várkert út 5.', note: '', lat: 47.336547, lng: 17.47353 },
-      { num: '32', name: 'Viktória Önkiszolgáló', category: 'restaurant', address: 'Vízmű u. 7/C', note: '', lat: 47.316134, lng: 17.482971 },
-      { num: '34', name: 'VitaFit Étterem és Kávézó', category: 'restaurant', address: 'Kossuth Lajos u. 18.', note: '', lat: 47.329319, lng: 17.466841 },
-      { num: '35', name: 'Boszorkánykonyha', category: 'fastfood', address: 'Rákóczi Ferenc u. 10.', note: '', lat: 47.327938, lng: 17.465488 },
-      { num: '38', name: 'Fincsi Falatozó', category: 'fastfood', address: 'Major u. 19.', note: '', lat: 47.32769, lng: 17.465574 },
-      { num: '39', name: 'Kattani Gyros', category: 'fastfood', address: 'Deák Ferenc u. 10.', note: '', lat: 47.328498, lng: 17.467897 },
-      { num: '40', name: 'Kebap & Pizza House', category: 'fastfood', address: 'Jókai Mór u. 27.', note: '', lat: 47.32508, lng: 17.472709 },
-      { num: '41', name: 'Konyhaház Fecske – Pizza Aqua', category: 'fastfood', address: 'Fecske u. 3.', note: '', lat: 47.34019, lng: 17.455859 },
-      { num: '43', name: 'Lángos Tanya', category: 'fastfood', address: 'Szabadság u. 1/A', note: '', lat: 47.331177, lng: 17.469624 },
-      { num: '45', name: 'Magyar Lángos', category: 'fastfood', address: 'Kossuth Lajos u. 4.', note: '', lat: 47.330003, lng: 17.466234 },
-      { num: '47', name: 'McDonald\'s és McCafé', category: 'fastfood', address: 'Celli út 11.', note: '', lat: 47.329439, lng: 17.458767 },
-      { num: '48', name: 'Pepó Pizza Bár', category: 'fastfood', address: 'Wesselényi u. 5/A', note: '', lat: 47.317785, lng: 17.478701 },
-      { num: '49', name: 'Rózsa Pecsenyéző', category: 'fastfood', address: 'Prémium Center', note: '', lat: 47.329992, lng: 17.457603 },
-      { num: '50', name: 'A Kék Fagyizó', category: 'cafe', address: 'Somlai út 65.', note: '', lat: 47.319158, lng: 17.465322 },
-      { num: '51', name: 'Azzurro', category: 'cafe', address: 'Fő utca', note: '', lat: 47.330803, lng: 17.466642 },
-      { num: '52', name: 'BORIS – bor. kenyér. mindenmás', category: 'cafe', address: 'Celli út 65.', note: '', lat: 47.324589, lng: 17.450672 },
-      { num: '53', name: 'Cafe Mug', category: 'cafe', address: 'Rákóczi u. 8.', note: '', lat: 47.32849, lng: 17.46676 },
-      { num: '54', name: 'Csiribiri Cukrászda', category: 'cafe', address: 'Jókai u. 20.', note: '', lat: 47.326069, lng: 17.47221 },
-      { num: '57', name: 'Huni Bubble Tea', category: 'cafe', address: 'Celli út 21.', note: '', lat: 47.329799, lng: 17.457039 },
-      { num: '59', name: 'Kert Kávézó', category: 'cafe', address: 'Várkert', note: '', lat: 47.33626, lng: 17.464136 },
-      { num: '62', name: 'Pannonia Reformata Kávézó', category: 'cafe', address: 'Fő u. 6.', note: '', lat: 47.330548, lng: 17.467146 },
-      { num: '63', name: 'Ricsi Cukrászda', category: 'cafe', address: 'Veszprémi út 3.', note: '', lat: 47.327952, lng: 17.468197 },
-      { num: '64', name: 'Thai Fagyizó', category: 'cafe', address: 'Fő u. 22.', note: '', lat: 47.32949, lng: 17.468616 },
-      { num: '66', name: 'Csarnok Bistro', category: 'sport', address: 'Várkert út', note: '', lat: 47.335136, lng: 17.471899 },
-      { num: '67', name: 'Mozibüfé', category: 'sport', address: 'Fő tér környéke', note: '', lat: 47.328596, lng: 17.468047 },
-      { num: '68', name: 'Panoráma Terasz', category: 'sport', address: 'Pápa', note: '', lat: 47.323916, lng: 17.449529 },
-      { num: '69', name: 'PELC Büfé', category: 'sport', address: 'Pápa', note: '', lat: 47.334813, lng: 17.473336 },
-      { num: '70', name: 'Sport Centrum Büfé', category: 'sport', address: 'Pápa', note: '', lat: 47.339528, lng: 17.469426 },
-      { num: 'B1', name: 'Csillag Borozó', category: 'pub', address: 'Március 15. tér 15.', note: '', lat: 47.329101, lng: 17.469388 },
-      { num: 'B3', name: 'Igal Presszó', category: 'pub', address: 'Igal u. környéke', note: '', lat: 47.303971, lng: 17.496972 },
-      { num: 'B5', name: 'Márka Büfé', category: 'pub', address: 'Pápa', note: '', lat: 47.317047, lng: 17.483427 },
-      { num: 'B7', name: 'Marton Fagyizó és Cukrászda', category: 'cafe', address: 'Pápa', note: '', lat: 47.329421, lng: 17.466481 },
-      { num: 'B8', name: 'Rockfood83', category: 'fastfood', address: 'Pápa', note: '', lat: 47.325058, lng: 17.45145 },
-      { num: 'B9', name: 'Box utca 1–2.', category: 'fastfood', address: 'Pápa', note: '', lat: 47.323698, lng: 17.44925 },
-      { num: 'M2', name: 'Havanna', category: 'pub', address: 'Eötvös u.', note: '', lat: 47.328148, lng: 17.463745 },
-      { num: 'M3', name: 'Vén postás', category: 'pub', address: 'Pápa', note: '', lat: 47.328167, lng: 17.466835 },
-      { num: 'M4', name: 'Nádor kávézó Esterházy kastély', category: 'cafe', address: 'Fő tér 12. (Esterházy-kastély)', note: '', lat: 47.332886, lng: 17.464217 },
-      { num: 'M5', name: 'Hangár 61', category: 'pub', address: 'Vak Bottyán utca 61.', note: '', lat: 47.331886, lng: 17.451246 },
-      { num: 'U1', name: 'Ricsi Cukrászda II.', category: 'cafe', address: 'Veszprémi u. 3.', note: '', lat: 47.321581, lng: 17.475659 },
-      { num: 'U2', name: 'Gery Boys', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.325956, lng: 17.452732 },
-      { num: 'U3', name: 'Katica/Smokey Pub/Macskajaj', category: 'uncertain', address: '-', note: '', lat: 47.325469, lng: 17.454035 },
-      { num: 'U4', name: 'Mézeskalács söröző', category: 'uncertain', address: '-', note: '', lat: 47.322036, lng: 17.455398 },
-      { num: 'U5', name: 'Szentpéteri Pisti kocsmája', category: 'uncertain', address: '-', note: '', lat: 47.323043, lng: 17.454202 },
-      { num: 'U6', name: 'Muraiék kocsmája', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.323807, lng: 17.45256 },
-      { num: 'U7', name: 'Erkel söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.318985, lng: 17.465183 },
-      { num: 'U8', name: 'Manci néni kocsmája', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.320323, lng: 17.463616 },
-      { num: 'U9', name: 'Kisvirág', category: 'uncertain', address: '-', note: '', lat: 47.323443, lng: 17.460569 },
-      { num: 'U10', name: 'Szürkebarát borozó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328788, lng: 17.461578 },
-      { num: 'U11', name: 'James joyce/Bonfire', category: 'uncertain', address: '-', note: '', lat: 47.329934, lng: 17.46632 },
-      { num: 'U12', name: 'Ördögpince', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328639, lng: 17.466717 },
-      { num: 'U13', name: 'Kattani', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328516, lng: 17.465161 },
-      { num: 'U14', name: 'Hintaló söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327839, lng: 17.465054 },
-      { num: 'U15', name: 'Kossuth Étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330308, lng: 17.466148 },
-      { num: 'U16', name: 'Diófa/Picasso', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327643, lng: 17.467682 },
-      { num: 'U17', name: 'Jaguár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327563, lng: 17.467446 },
-      { num: 'U18', name: 'Maccabi/Fortuna coffee', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329334, lng: 17.467961 },
-      { num: 'U19', name: 'Márvány étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329432, lng: 17.467162 },
-      { num: 'U20', name: 'Teddy bear', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331715, lng: 17.463906 },
-      { num: 'U21', name: 'Platán', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.332686, lng: 17.465601 },
-      { num: 'U22', name: 'Zabhegyező/ J & M Pizzéria, Viola brunch/Lavandin Crêperie Café Chillout/Zaza grill bár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329843, lng: 17.466406 },
-      { num: 'U23', name: 'Esti kornél kávéház', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330076, lng: 17.466223 },
-      { num: 'U24', name: 'Fortuna söröző/ Peti pizza', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330625, lng: 17.465242 },
-      { num: 'U25', name: 'Galéria bisztró', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330792, lng: 17.465032 },
-      { num: 'U26', name: 'Palermo Presszó/ Bástya Söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327363, lng: 17.464791 },
-      { num: 'U27', name: 'Vén Postás Kisvendéglő', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330134, lng: 17.459464 },
-      { num: 'U28', name: 'Részeg Szerzetes', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330454, lng: 17.46382 },
-      { num: 'U29', name: 'Traubi Presszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.280532, lng: 17.522335 },
-      { num: 'U30', name: 'Aranyfürt', category: 'pub', address: '-', note: '', lat: 47.298907, lng: 17.44733 },
-      { num: 'U31', name: 'Paradicsom Borozó', category: 'pub', address: '-', note: '', lat: 47.331188, lng: 17.468541 },
-      { num: 'U32', name: 'Pilvax Internet Kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329021, lng: 17.462742 },
-      { num: 'U33', name: 'Sztár Eszpresszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.333457, lng: 17.447909 },
-      { num: 'U34', name: 'Mokka Eszpresszó', category: 'uncertain', address: '8500 Pápa, Gróf út 37.', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.333569, lng: 17.480004 },
-      { num: 'U35', name: 'HeloVelo Bike & Cafe', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.325134, lng: 17.466014 },
-      { num: 'U36', name: 'Schermann József – Gondűző Kocsma', category: 'pub', address: '-', note: '', lat: 47.33133, lng: 17.468315 },
-      { num: 'U37', name: 'Mizu kávézó és bár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331155, lng: 17.469608 },
-      { num: 'U38', name: 'Kínai gyorskajálda', category: 'fastfood', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330752, lng: 17.465225 },
-      { num: 'U39', name: 'Kékparadicsom Gyros és Ételbár', category: 'fastfood', address: '-', note: '', lat: 47.331086, lng: 17.468637 },
-      { num: 'U40', name: 'Lengyelpiacos büfékocsik', category: 'fastfood', address: '-', note: '', lat: 47.299373, lng: 17.495438 },
-      { num: 'U41', name: 'Tropical Club / Trend Music Club / Illusion', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.34236, lng: 17.464099 },
-      { num: 'U43', name: 'Döner King', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328941, lng: 17.468455 },
-      { num: 'U44', name: 'Koko Jambo', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328148, lng: 17.466776 },
-      { num: 'U45', name: 'Kattani/ Régi Jack\'s Kitchen', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329374, lng: 17.466261 },
-      { num: 'U46', name: 'Griff kebap', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330348, lng: 17.466808 },
-      { num: 'U47', name: 'Sultan Ahmet kebap', category: 'fastfood', address: '-', note: '', lat: 47.330377, lng: 17.466776 },
-      { num: 'U48', name: 'Arab kebapos', category: 'fastfood', address: '-', note: '', lat: 47.330355, lng: 17.466116 },
-      { num: 'U49', name: 'Arab fagyizó', category: 'cafe', address: '-', note: '', lat: 47.330374, lng: 17.4661 },
-      { num: 'U50', name: 'Korona Coffee & Drinks', category: 'cafe', address: '-', note: '', lat: 47.327552, lng: 17.461267 },
-      { num: 'U51', name: 'Grillázs Cukrászda', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.326287, lng: 17.462608 },
-      { num: 'U52', name: 'Aldi lángosozó', category: 'fastfood', address: '-', note: '', lat: 47.322505, lng: 17.444991 },
-      { num: 'U53', name: 'Peter\'s kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329996, lng: 17.457329 },
-      { num: 'U54', name: 'Konyhaház Erkel', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.325672, lng: 17.457624 },
-      { num: 'U55', name: 'Elbontott söröző - faház volt', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.332279, lng: 17.466969 },
-      { num: 'U56', name: 'Régi uszoda büféje', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.332999, lng: 17.469437 },
-      { num: 'U57', name: 'Vadász kocsma', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.333719, lng: 17.472661 },
-      { num: 'U58', name: 'Griff disco', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.33025, lng: 17.466384 },
-      { num: 'U59', name: 'Arany Griff Food & Bar', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330577, lng: 17.466481 },
-      { num: 'U60', name: 'Disco melletti kocsma', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.342676, lng: 17.46412 },
-      { num: 'U61', name: 'Aranykalász étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329676, lng: 17.463402 },
-      { num: 'U62', name: 'Green Coffee', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.326149, lng: 17.467253 },
-      { num: 'U63', name: 'Somló gyöngye, Stubán Pince', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329163, lng: 17.462962 },
-      { num: 'U64', name: 'Antonio Restaurant', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.322971, lng: 17.475021 },
-      { num: 'U65', name: 'Hársfavirág Pizzéria Étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331384, lng: 17.472028 },
-      { num: 'U66', name: 'Fandakó Falatozó és Szendvicsbár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.284957, lng: 17.518607 },
-      { num: 'U67', name: 'Dinnyés Büfé', category: 'pub', address: 'Vásár utca 13.', note: '', lat: 47.331115, lng: 17.459679 },
-      { num: 'U68', name: 'Ricsi cukrászda Fő téri/Szomszéd Kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330559, lng: 17.465333 },
-      { num: 'U69', name: 'Árkádia nosztalgia', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331403, lng: 17.467017 },
-      { num: 'U70', name: 'Főnix Panzió & Presszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327945, lng: 17.470252 },
-      { num: 'U71', name: 'Lipóti Pékség & Kávézó', category: 'cafe', address: '-', note: '', lat: 47.328876, lng: 17.467071 },
-      { num: 'U72', name: 'Hotel Villa Classica étterme', category: 'restaurant', address: '-', note: '', lat: 47.327225, lng: 17.464356 },
-      { num: 'U73', name: 'MINI PRESSZÓ', category: 'uncertain', address: 'Ady sétány 4.', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.32977, lng: 17.469957 },
-      { num: 'U74', name: 'VADÁSZTANYA VENDÉGLŐ', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328454, lng: 17.46492 },
-      { num: 'U75', name: 'Popeye Büfé Pápa', category: 'uncertain', address: 'Várkert út 4.', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.335158, lng: 17.472124 },
-      { num: 'U76', name: 'MALOMTÓ BÜFÉ', category: 'restaurant', address: '-', note: '', lat: 47.300391, lng: 17.505641 },
-      { num: 'U77', name: 'SHERRY ÉTTEREM-KÁVÉZÓ', category: 'fastfood', address: '-', note: '', lat: 47.320992, lng: 17.448531 },
-      { num: 'U78', name: 'Musztafa kebap/ Városi casino', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328832, lng: 17.457361 },
-      { num: 'U79', name: 'Kazamata', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331981, lng: 17.463595 },
-      { num: 'U80', name: 'Vasas pálya büfé, Szalai Éva néni', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.336936, lng: 17.468095 },
-      { num: 'U81', name: 'Bakonyér presszó - Farkas Tibor', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.32568, lng: 17.485031 },
-      { num: 'U82', name: 'Pecsenyéző pár hónapig működött', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330719, lng: 17.465129 },
-      { num: 'U83', name: 'Jutka cukrászda?', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330988, lng: 17.464415 },
-      { num: 'U84', name: 'Soproni borkimérő', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330552, lng: 17.463809 },
-      { num: 'U85', name: 'Csopaki borkimérő', category: 'pub', address: '-', note: '', lat: 47.33025, lng: 17.466148 },
-      { num: 'U86', name: 'Perutz Stadion büfé', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.334304, lng: 17.472816 },
-      { num: 'U87', name: 'Varga cukrászda régi helye', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329545, lng: 17.459024 },
-      { num: 'U88', name: 'Varga cukrászda új helye', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328356, lng: 17.460601 },
-      { num: 'U89', name: 'Kellers étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.323763, lng: 17.449368 },
-      { num: 'U90', name: 'Régi strand büféje', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.334184, lng: 17.462972 }
+      { num: '1', name: 'A Nyolc – Nekünk Nyolc', category: 'pub', address: 'Nyolcadik u. 1.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.333639, lng: 17.483733 },
+      { num: '2', name: 'Aréna Music Pub', category: 'pub', address: 'Korvin u. 16.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.329377, lng: 17.46301 },
+      { num: '3', name: 'Borpatika Szeszcentrum', category: 'pub', address: 'Fő u. 18.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.329585, lng: 17.468444 },
+      { num: '4', name: 'Csobolyó Italüzlet', category: 'pub', address: 'Március 15. tér 8.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.327618, lng: 17.468144 },
+      { num: '5', name: 'Fekete Lyuk – Black Hole Pub', category: 'pub', address: 'Korvin u. 19.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.32929, lng: 17.462865 },
+      { num: '6', name: 'Klastrom Borozó', category: 'pub', address: 'Kígyó u. 19.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.331508, lng: 17.462838 },
+      { num: '7', name: 'Kocsis Söröző és Pizzéria', category: 'pub', address: 'Esterházy út 29.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.339899, lng: 17.459893 },
+      { num: '8', name: 'Kultúrkocsma', category: 'pub', address: 'Erzsébet liget 1.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.333795, lng: 17.461873 },
+      { num: '9', name: 'Lila Akác Söröző', category: 'pub', address: 'László Miklós u. 21.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.333442, lng: 17.459121 },
+      { num: '10', name: 'Oázis Bisztró', category: 'pub', address: 'Kopja u. 1.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.305411, lng: 17.493185 },
+      { num: '11', name: 'Reaktor Romoskocsma', category: 'pub', address: 'Várkert út 2.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.333704, lng: 17.472714 },
+      { num: '12', name: 'Sakáltanya', category: 'pub', address: 'Erkel Ferenc u. 23.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.325552, lng: 17.457823 },
+      { num: '13', name: 'Somló Borozó', category: 'pub', address: 'Jókai Mór u. 72.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.32364, lng: 17.474238 },
+      { num: '14', name: 'Vadkacsa Büfé', category: 'pub', address: 'Somlai út 27.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.320956, lng: 17.468433 },
+      { num: '16', name: 'Bisztró de la Place', category: 'restaurant', address: 'Fő tér 21.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.33081, lng: 17.465118 },
+      { num: '17', name: 'Camping Oázis Étterem', category: 'restaurant', address: 'Várkert út 7.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.338266, lng: 17.473766 },
+      { num: '18', name: 'Déli 12', category: 'restaurant', address: 'Celli út 88/A', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.323669, lng: 17.449808 },
+      { num: '19', name: 'Gambrinus Étterem', category: 'restaurant', address: 'Árok u. 20.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.326425, lng: 17.465301 },
+      { num: '20', name: 'Gólyafészek Vendéglő', category: 'restaurant', address: 'Jókai Mór u. 45.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.323814, lng: 17.47413 },
+      { num: '21', name: 'Gróf11 Étterem', category: 'restaurant', address: 'Gróf út 11.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.332817, lng: 17.472221 },
+      { num: '23', name: 'Intro Café & Restaurant', category: 'restaurant', address: 'Kossuth Lajos u. 22.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.328981, lng: 17.467285 },
+      { num: '24', name: 'Jack Bár és Konyhája', category: 'restaurant', address: 'Fő tér 12.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.331363, lng: 17.467071 },
+      { num: '26', name: 'Kissétterem', category: 'restaurant', address: 'Pápai út 21.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.297037, lng: 17.443575 },
+      { num: '27', name: 'Korvin Étterem', category: 'restaurant', address: 'Korvin u. 16–18.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.329334, lng: 17.463359 },
+      { num: '28', name: 'RedBox Étterem & Pub', category: 'restaurant', address: 'Kossuth Lajos u. 34.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.328054, lng: 17.468036 },
+      { num: '29', name: 'Sultan Ahmet Restaurant & Café', category: 'restaurant', address: 'Fő tér 15.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.330614, lng: 17.466373 },
+      { num: '30', name: 'Várkert Étterem', category: 'restaurant', address: 'Várkert út 5.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.336547, lng: 17.47353 },
+      { num: '32', name: 'Viktória Önkiszolgáló', category: 'restaurant', address: 'Vízmű u. 7/C', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.316134, lng: 17.482971 },
+      { num: '34', name: 'VitaFit Étterem és Kávézó', category: 'restaurant', address: 'Kossuth Lajos u. 18.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.329319, lng: 17.466841 },
+      { num: '35', name: 'Boszorkánykonyha', category: 'fastfood', address: 'Rákóczi Ferenc u. 10.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.327938, lng: 17.465488 },
+      { num: '38', name: 'Fincsi Falatozó', category: 'fastfood', address: 'Major u. 19.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.32769, lng: 17.465574 },
+      { num: '39', name: 'Kattani Gyros', category: 'fastfood', address: 'Deák Ferenc u. 10.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.328498, lng: 17.467897 },
+      { num: '40', name: 'Kebap & Pizza House', category: 'fastfood', address: 'Jókai Mór u. 27.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.32508, lng: 17.472709 },
+      { num: '41', name: 'Konyhaház Fecske – Pizza Aqua', category: 'fastfood', address: 'Fecske u. 3.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.34019, lng: 17.455859 },
+      { num: '43', name: 'Lángos Tanya', category: 'fastfood', address: 'Szabadság u. 1/A', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.331177, lng: 17.469624 },
+      { num: '45', name: 'Magyar Lángos', category: 'fastfood', address: 'Kossuth Lajos u. 4.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.330003, lng: 17.466234 },
+      { num: '47', name: "McDonald's és McCafé", category: 'fastfood', address: 'Celli út 11.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.329439, lng: 17.458767 },
+      { num: '48', name: 'Pepó Pizza Bár', category: 'fastfood', address: 'Wesselényi u. 5/A', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.317785, lng: 17.478701 },
+      { num: '49', name: 'Rózsa Pecsenyéző', category: 'fastfood', address: 'Prémium Center', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.329992, lng: 17.457603 },
+      { num: '50', name: 'A Kék Fagyizó', category: 'cafe', address: 'Somlai út 65.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.319158, lng: 17.465322 },
+      { num: '51', name: 'Azzurro', category: 'cafe', address: 'Fő utca', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.330803, lng: 17.466642 },
+      { num: '52', name: 'BORIS – bor. kenyér. mindenmás', category: 'cafe', address: 'Celli út 65.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.324589, lng: 17.450672 },
+      { num: '53', name: 'Cafe Mug', category: 'cafe', address: 'Rákóczi u. 8.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.32849, lng: 17.46676 },
+      { num: '54', name: 'Csiribiri Cukrászda', category: 'cafe', address: 'Jókai u. 20.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.326069, lng: 17.47221 },
+      { num: '57', name: 'Huni Bubble Tea', category: 'cafe', address: 'Celli út 21.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.329799, lng: 17.457039 },
+      { num: '59', name: 'Kert Kávézó', category: 'cafe', address: 'Várkert', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.33626, lng: 17.464136 },
+      { num: '62', name: 'Pannonia Reformata Kávézó', category: 'cafe', address: 'Fő u. 6.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.330548, lng: 17.467146 },
+      { num: '63', name: 'Ricsi Cukrászda', category: 'cafe', address: 'Veszprémi út 3.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.327952, lng: 17.468197 },
+      { num: '64', name: 'Thai Fagyizó', category: 'cafe', address: 'Fő u. 22.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.32949, lng: 17.468616 },
+      { num: '66', name: 'Csarnok Bistro', category: 'sport', address: 'Várkert út', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.335136, lng: 17.471899 },
+      { num: '67', name: 'Mozibüfé', category: 'sport', address: 'Fő tér környéke', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.328596, lng: 17.468047 },
+      { num: '68', name: 'Panoráma Terasz', category: 'sport', address: 'Pápa', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.323916, lng: 17.449529 },
+      { num: '69', name: 'PELC Büfé', category: 'sport', address: 'Pápa', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.334813, lng: 17.473336 },
+      { num: '70', name: 'Sport Centrum Büfé', category: 'sport', address: 'Pápa', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.339528, lng: 17.469426 },
+      { num: 'B1', name: 'Csillag Borozó', category: 'pub', address: 'Március 15. tér 15.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.329101, lng: 17.469388 },
+      { num: 'B3', name: 'Igal Presszó', category: 'pub', address: 'Igal u. környéke', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.303971, lng: 17.496972 },
+      { num: 'B5', name: 'Márka Büfé', category: 'pub', address: 'Pápa', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.317047, lng: 17.483427 },
+      { num: 'B7', name: 'Marton Fagyizó és Cukrászda', category: 'cafe', address: 'Pápa', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.329421, lng: 17.466481 },
+      { num: 'B8', name: 'Rockfood83', category: 'fastfood', address: 'Pápa', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.325058, lng: 17.45145 },
+      { num: 'B9', name: 'Box utca 1–2.', category: 'fastfood', address: 'Pápa', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.323698, lng: 17.44925 },
+      { num: 'M2', name: 'Havanna', category: 'pub', address: 'Eötvös u.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.328148, lng: 17.463745 },
+      { num: 'M3', name: 'Vén postás', category: 'pub', address: 'Pápa', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.328167, lng: 17.466835 },
+      { num: 'M4', name: 'Nádor kávézó Esterházy kastély', category: 'cafe', address: 'Fő tér 12. (Esterházy-kastély)', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.332886, lng: 17.464217 },
+      { num: 'M5', name: 'Hangár 61', category: 'pub', address: 'Vak Bottyán utca 61.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.331886, lng: 17.451246 },
+      { num: 'U1', name: 'Ricsi Cukrászda II.', category: 'cafe', address: 'Veszprémi u. 3.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.321581, lng: 17.475659 },
+      { num: 'U2', name: 'Gery Boys', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.325956, lng: 17.452732 },
+      { num: 'U3', name: 'Katica/Smokey Pub/Macskajaj', category: 'uncertain', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.325469, lng: 17.454035 },
+      { num: 'U4', name: 'Mézeskalács söröző', category: 'uncertain', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.322036, lng: 17.455398 },
+      { num: 'U5', name: 'Szentpéteri Pisti kocsmája', category: 'uncertain', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.323043, lng: 17.454202 },
+      { num: 'U6', name: 'Muraiék kocsmája', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.323807, lng: 17.45256 },
+      { num: 'U7', name: 'Erkel söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.318985, lng: 17.465183 },
+      { num: 'U8', name: 'Manci néni kocsmája', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.322206, lng: 17.461438 },
+      { num: 'U9', name: 'Kisvirág', category: 'uncertain', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.323443, lng: 17.460569 },
+      { num: 'U10', name: 'Szürkebarát borozó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328788, lng: 17.461578 },
+      { num: 'U11', name: 'James joyce/Bonfire', category: 'uncertain', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.329934, lng: 17.46632 },
+      { num: 'U12', name: 'Ördögpince', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328639, lng: 17.466717 },
+      { num: 'U13', name: 'Kattani', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328516, lng: 17.465161 },
+      { num: 'U14', name: 'Hintaló söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.327839, lng: 17.465054 },
+      { num: 'U15', name: 'Kossuth Étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330308, lng: 17.466148 },
+      { num: 'U16', name: 'Diófa/Picasso', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.327643, lng: 17.467682 },
+      { num: 'U17', name: 'Jaguár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.327563, lng: 17.467446 },
+      { num: 'U18', name: 'Maccabi/Fortuna coffee', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.329334, lng: 17.467961 },
+      { num: 'U19', name: 'Márvány étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.329432, lng: 17.467162 },
+      { num: 'U20', name: 'Teddy bear', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.331715, lng: 17.463906 },
+      { num: 'U21', name: 'Platán - Lucky Luke', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.332686, lng: 17.465601 },
+      { num: 'U22', name: 'Zabhegyező/ J & M Pizzéria, Viola brunch/Lavandin Crêperie Café Chillout/Zaza grill bár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.329843, lng: 17.466406 },
+      { num: 'U23', name: 'Esti kornél kávéház', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330076, lng: 17.466223 },
+      { num: 'U24', name: 'Fortuna söröző/ Peti pizza', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330625, lng: 17.465242 },
+      { num: 'U25', name: 'Galéria bisztró', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330792, lng: 17.465032 },
+      { num: 'U26', name: 'Palermo Presszó/ Bástya Söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.327363, lng: 17.464791 },
+      { num: 'U27', name: 'Vén Postás Kisvendéglő', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330134, lng: 17.459464 },
+      { num: 'U28', name: 'Részeg Szerzetes/Barát borozó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330454, lng: 17.46382 },
+      { num: 'U29', name: 'Traubi Presszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.280532, lng: 17.522335 },
+      { num: 'U30', name: 'Aranyfürt', category: 'pub', address: '-', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.298907, lng: 17.44733 },
+      { num: 'U31', name: 'Paradicsom Borozó', category: 'pub', address: '-', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.331188, lng: 17.468541 },
+      { num: 'U32', name: 'Pilvax Internet Kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328669, lng: 17.461696 },
+      { num: 'U33', name: 'Koponya/Sztár Eszpresszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.333457, lng: 17.447909 },
+      { num: 'U34', name: 'Mokka Eszpresszó', category: 'uncertain', address: '8500 Pápa, Gróf út 37.', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.333569, lng: 17.480004 },
+      { num: 'U35', name: 'HeloVelo Bike & Cafe', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.325134, lng: 17.466014 },
+      { num: 'U36', name: 'Schermann József – Gondűző Kocsma', category: 'pub', address: '-', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.33133, lng: 17.468315 },
+      { num: 'U37', name: 'Mizu kávézó és bár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.331155, lng: 17.469608 },
+      { num: 'U38', name: 'Kínai gyorskajálda', category: 'fastfood', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330752, lng: 17.465225 },
+      { num: 'U39', name: 'Kékparadicsom Gyros és Ételbár', category: 'fastfood', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.331086, lng: 17.468637 },
+      { num: 'U40', name: 'Lengyelpiacos büfékocsik', category: 'fastfood', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.299373, lng: 17.495438 },
+      { num: 'U41', name: 'Tropical Club / Trend Music Club / Illusion', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.34236, lng: 17.464099 },
+      { num: 'U43', name: 'Döner King', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328941, lng: 17.468455 },
+      { num: 'U44', name: 'Koko Jambo', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328148, lng: 17.466776 },
+      { num: 'U45', name: "Kattani/ Régi Jack's Kitchen", category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.329374, lng: 17.466261 },
+      { num: 'U46', name: 'Griff kebap', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330348, lng: 17.466808 },
+      { num: 'U47', name: 'Sultan Ahmet kebap', category: 'fastfood', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.330377, lng: 17.466776 },
+      { num: 'U48', name: 'Arab kebapos', category: 'fastfood', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.330355, lng: 17.466116 },
+      { num: 'U49', name: 'Arab fagyizó', category: 'cafe', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.330374, lng: 17.4661 },
+      { num: 'U50', name: 'Korona Coffee & Drinks', category: 'cafe', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.327552, lng: 17.461267 },
+      { num: 'U51', name: 'Grillázs Cukrászda', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.326287, lng: 17.462608 },
+      { num: 'U52', name: 'Aldi lángosozó', category: 'fastfood', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.322505, lng: 17.444991 },
+      { num: 'U53', name: "Peter's kávézó", category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.329996, lng: 17.457329 },
+      { num: 'U54', name: 'Konyhaház Erkel', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.325672, lng: 17.457624 },
+      { num: 'U55', name: 'Elbontott söröző - faház volt', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.332279, lng: 17.466969 },
+      { num: 'U56', name: 'Régi uszoda büféje', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.332999, lng: 17.469437 },
+      { num: 'U57', name: 'Vadász kocsma', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.333719, lng: 17.472661 },
+      { num: 'U58', name: 'Broadway disco', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.33025, lng: 17.466384 },
+      { num: 'U59', name: 'Arany Griff Food & Bar', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330577, lng: 17.466481 },
+      { num: 'U60', name: 'Vámház söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.342676, lng: 17.46412 },
+      { num: 'U61', name: 'Aranykalász étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.329676, lng: 17.463402 },
+      { num: 'U62', name: 'Green Coffee', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.326149, lng: 17.467253 },
+      { num: 'U63', name: 'Somló gyöngye, Stubán Pince', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.329163, lng: 17.462962 },
+      { num: 'U64', name: 'Antonio Restaurant', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.322971, lng: 17.475021 },
+      { num: 'U65', name: 'Hársfavirág Pizzéria Étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.331384, lng: 17.472028 },
+      { num: 'U66', name: 'Fandakó Falatozó és Szendvicsbár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.284957, lng: 17.518607 },
+      { num: 'U67', name: 'Dinnyés Büfé', category: 'pub', address: 'Vásár utca 13.', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.331115, lng: 17.459679 },
+      { num: 'U68', name: 'Ricsi cukrászda Fő téri/Szomszéd Kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330559, lng: 17.465333 },
+      { num: 'U69', name: 'Árkádia nosztalgia', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.331403, lng: 17.467017 },
+      { num: 'U70', name: 'Főnix Panzió & Presszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.327945, lng: 17.470252 },
+      { num: 'U71', name: 'Lipóti Pékség & Kávézó', category: 'cafe', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.328876, lng: 17.467071 },
+      { num: 'U72', name: 'Hotel Villa Classica étterme', category: 'restaurant', address: '-', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.327225, lng: 17.464356 },
+      { num: 'U73', name: 'MINI PRESSZÓ', category: 'uncertain', address: 'Ady sétány 4.', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.32977, lng: 17.469957 },
+      { num: 'U74', name: 'VADÁSZTANYA VENDÉGLŐ', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328454, lng: 17.46492 },
+      { num: 'U75', name: 'Popeye Büfé Pápa', category: 'uncertain', address: 'Várkert út 4.', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.335158, lng: 17.472124 },
+      { num: 'U76', name: 'MALOMTÓ BÜFÉ', category: 'restaurant', address: '-', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.300391, lng: 17.505641 },
+      { num: 'U77', name: 'SHERRY ÉTTEREM-KÁVÉZÓ', category: 'fastfood', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.320992, lng: 17.448531 },
+      { num: 'U78', name: 'Musztafa kebap/ Városi casino', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328832, lng: 17.457361 },
+      { num: 'U79', name: 'Kazamata', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.331981, lng: 17.463595 },
+      { num: 'U80', name: 'Vasas pálya büfé, Szalai Éva néni', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.336936, lng: 17.468095 },
+      { num: 'U81', name: 'Bakonyér presszó - Farkas Tibor', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.32568, lng: 17.485031 },
+      { num: 'U82', name: 'Pecsenyéző pár hónapig működött', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330719, lng: 17.465129 },
+      { num: 'U83', name: 'Varga cukrászda', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330988, lng: 17.464415 },
+      { num: 'U84', name: 'Soproni borkimérő', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330552, lng: 17.463809 },
+      { num: 'U85', name: 'Csopaki borkimérő', category: 'pub', address: '-', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.33025, lng: 17.466148 },
+      { num: 'U86', name: 'Perutz Stadion büfé', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.334304, lng: 17.472816 },
+      { num: 'U87', name: 'Varga cukrászda régi helye', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.329545, lng: 17.459024 },
+      { num: 'U88', name: 'Varga cukrászda új helye', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.328356, lng: 17.460601 },
+      { num: 'U89', name: 'Kellers étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.323763, lng: 17.449368 },
+      { num: 'U90', name: 'Régi strand büféje', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.334184, lng: 17.462972 },
+      { num: 'U91', name: 'Strand központi büfé', category: 'pub', address: '-', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.337106, lng: 17.475343 },
+      { num: 'U92', name: 'Külső-várkerti kávézó', category: 'cafe', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.337674, lng: 17.480385 },
+      { num: 'U93', name: 'Royal, Royakkers', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.333973, lng: 17.458992 },
+      { num: 'U94', name: 'Hubertus', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.330755, lng: 17.461261 },
+      { num: 'U95', name: 'Székely kapu', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.325803, lng: 17.464834 },
+      { num: 'U96', name: 'Hurrikán', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.314577, lng: 17.479645 },
+      { num: 'U97', name: 'Aero', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.327799, lng: 17.457747 },
+      { num: 'U99', name: 'Mackó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.332388, lng: 17.463149 },
+      { num: 'U100', name: 'Aranykerék', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.331239, lng: 17.480611 },
+      { num: 'U101', name: 'Tölgyfa kocsma', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.332242, lng: 17.490492 },
+      { num: 'U102', name: 'Rakéta', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.325291, lng: 17.472425 },
+      { num: 'U103', name: 'Egri borház', category: 'pub', address: '-', note: '', servesAlcohol: true, after20Alcohol: false, lat: 47.325338, lng: 17.47236 },
+      { num: 'U104', name: 'Pierro', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', servesAlcohol: false, after20Alcohol: false, lat: 47.334547, lng: 17.457147 },
+      { num: 'U105', name: 'Korház büfé', category: 'sport', address: '-', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.326832, lng: 17.470826 },
+      { num: 'U106', name: 'Kredenc - Élelmiszer, kávé, pékáru', category: 'cafe', address: 'Juhar u. 10.', note: '', servesAlcohol: false, after20Alcohol: false, lat: 47.312293, lng: 17.483454 }
     ];
 
-    // Alkalmazás állapot (csak olvasható nézet)
     let alcoholFilter = 'all';
     let after20Filter = 'all';
     let searchQuery = '';
     const activeCategories = new Set(Object.keys(CATEGORIES));
+
     let map = null;
     let markersLayer = null;
-    let activeTileErrors = 0;
+    let esriSatelliteLayer = null;
+    let esriStreetLayer = null;
+    let esriTopoLayer = null;
+    let openTopoLayer = null;
     let fallbackActivated = false;
+    let activeTileErrors = 0;
 
     function showStatusBanner(message, isError = false) {
       const banner = document.getElementById('map-status-banner');
@@ -491,6 +500,40 @@
 
     function hideStatusBanner() {
       document.getElementById('map-status-banner').classList.add('hidden');
+    }
+
+    function updateAlcoholBadge() {
+      const badge = document.getElementById('alcohol-count-badge');
+      if (badge) badge.textContent = `${VENUES.filter(v => v.servesAlcohol).length} hely`;
+    }
+
+    function updateAlcoholFilterButtons() {
+      document.querySelectorAll('.alcohol-filter-btn').forEach(btn => {
+        const isSelected = btn.dataset.alcoholFilter === alcoholFilter;
+        btn.classList.toggle('bg-slate-900', isSelected);
+        btn.classList.toggle('text-white', isSelected);
+        btn.classList.toggle('border-slate-900', isSelected);
+        btn.classList.toggle('bg-white', !isSelected);
+        btn.classList.toggle('text-slate-600', !isSelected);
+        btn.classList.toggle('border-slate-300', !isSelected);
+      });
+    }
+
+    function updateAfter20Badge() {
+      const badge = document.getElementById('after20-count-badge');
+      if (badge) badge.textContent = `${VENUES.filter(v => v.after20Alcohol).length} hely`;
+    }
+
+    function updateAfter20FilterButtons() {
+      document.querySelectorAll('.after20-filter-btn').forEach(btn => {
+        const isSelected = btn.dataset.after20Filter === after20Filter;
+        btn.classList.toggle('bg-slate-900', isSelected);
+        btn.classList.toggle('text-white', isSelected);
+        btn.classList.toggle('border-slate-900', isSelected);
+        btn.classList.toggle('bg-white', !isSelected);
+        btn.classList.toggle('text-slate-600', !isSelected);
+        btn.classList.toggle('border-slate-300', !isSelected);
+      });
     }
 
     function getGoogleMapsUrl(venue) {
@@ -513,8 +556,6 @@
     function createPopupHtml(venue) {
       const cat = CATEGORIES[venue.category];
       const url = getGoogleMapsUrl(venue);
-      const servesAlcohol = ALCOHOL_IDS.has(venue.num);
-      const isAfter20 = AFTER20_IDS.has(venue.num);
       const noteHtml = venue.note
         ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 leading-snug"><strong>Megjegyzés:</strong> ${venue.note}</p>`
         : '';
@@ -524,15 +565,14 @@
           <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
             <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-[11px] font-bold shrink-0" style="background-color: ${cat.color};">${venue.num}</span>
             <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full text-white truncate" style="background-color: ${cat.color};">${cat.shortLabel}</span>
-            ${servesAlcohol ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">🍺 Alkohol</span>' : ''}
-            ${isAfter20 ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">🌙 22:00+</span>' : ''}
+            ${venue.servesAlcohol ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">🍺 Alkohol</span>' : ''}
+            ${venue.after20Alcohol ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">🌙 22:00+</span>' : ''}
           </div>
           <h3 class="text-sm font-bold text-slate-900 leading-snug">${venue.name}</h3>
           <p class="text-xs text-slate-600 mt-0.5">${venue.address}</p>
-          <p class="text-[10px] text-slate-400 mt-1 font-mono">${venue.lat.toFixed(6)}, ${venue.lng.toFixed(6)}</p>
           ${noteHtml}
           <div class="mt-3">
-            <a href="${url}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold transition no-underline">
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold transition no-underline">
               Keresés Google Térképen
             </a>
           </div>
@@ -544,10 +584,10 @@
       const q = searchQuery.trim().toLowerCase();
       return VENUES.filter(v => {
         if (!activeCategories.has(v.category)) return false;
-        if (alcoholFilter === 'yes' && !ALCOHOL_IDS.has(v.num)) return false;
-        if (alcoholFilter === 'no' && ALCOHOL_IDS.has(v.num)) return false;
-        if (after20Filter === 'yes' && !AFTER20_IDS.has(v.num)) return false;
-        if (after20Filter === 'no' && AFTER20_IDS.has(v.num)) return false;
+        if (alcoholFilter === 'yes' && !v.servesAlcohol) return false;
+        if (alcoholFilter === 'no' && v.servesAlcohol) return false;
+        if (after20Filter === 'yes' && !v.after20Alcohol) return false;
+        if (after20Filter === 'no' && v.after20Alcohol) return false;
         if (!q) return true;
         return (
           v.name.toLowerCase().includes(q) ||
@@ -555,33 +595,6 @@
           v.num.toLowerCase().includes(q) ||
           (v.note && v.note.toLowerCase().includes(q))
         );
-      });
-    }
-
-    function updateFilterBadges() {
-      document.getElementById('alcohol-count-badge').textContent = `${VENUES.filter(v => ALCOHOL_IDS.has(v.num)).length} hely`;
-      document.getElementById('after20-count-badge').textContent = `${VENUES.filter(v => AFTER20_IDS.has(v.num)).length} hely`;
-    }
-
-    function updateFilterButtons() {
-      document.querySelectorAll('.alcohol-filter-btn').forEach(btn => {
-        const active = btn.dataset.alcoholFilter === alcoholFilter;
-        btn.classList.toggle('bg-slate-900', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('border-slate-900', active);
-        btn.classList.toggle('bg-white', !active);
-        btn.classList.toggle('text-slate-600', !active);
-        btn.classList.toggle('border-slate-300', !active);
-      });
-
-      document.querySelectorAll('.after20-filter-btn').forEach(btn => {
-        const active = btn.dataset.after20Filter === after20Filter;
-        btn.classList.toggle('bg-slate-900', active);
-        btn.classList.toggle('text-white', active);
-        btn.classList.toggle('border-slate-900', active);
-        btn.classList.toggle('bg-white', !active);
-        btn.classList.toggle('text-slate-600', !active);
-        btn.classList.toggle('border-slate-300', !active);
       });
     }
 
@@ -593,7 +606,9 @@
         const isActive = activeCategories.has(cat.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${isActive ? 'text-white border-transparent shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}`;
+        btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
+          isActive ? 'text-white border-transparent shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
+        }`;
         if (isActive) btn.style.backgroundColor = cat.color;
         btn.innerHTML = `<span class="w-2 h-2 rounded-full ${isActive ? 'bg-white/90' : ''}" style="${!isActive ? `background-color: ${cat.color};` : ''}"></span><span>${cat.shortLabel}</span><span class="opacity-85 font-bold">(${count})</span>`;
         btn.addEventListener('click', () => {
@@ -610,59 +625,45 @@
       if (!markersLayer) return;
       const filtered = getFilteredVenues();
       markersLayer.clearLayers();
-
       const listEl = document.getElementById('venue-list');
       listEl.innerHTML = '';
       document.getElementById('visible-count-badge').textContent = `${filtered.length} hely`;
       document.getElementById('header-count-badge').textContent = `${filtered.length} hely`;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-8 px-4 text-slate-400">
-            <p class="text-sm font-semibold text-slate-600">Nincs találat</p>
-            <p class="text-xs mt-1">Próbálj más keresőszót vagy töröld a szűrőket.</p>
-          </div>
-        `;
+        listEl.innerHTML = '<div class="text-center py-8 px-4 text-slate-400"><p class="text-sm font-semibold text-slate-600">Nincs találat</p><p class="text-xs mt-1">Próbálj más keresőszót vagy töröld a szűrőket.</p></div>';
         return;
       }
 
       filtered.forEach(venue => {
         const cat = CATEGORIES[venue.category];
-        const servesAlcohol = ALCOHOL_IDS.has(venue.num);
-        const isAfter20 = AFTER20_IDS.has(venue.num);
-        const isClosed = venue.category === 'uncertain';
-
         const marker = L.marker([venue.lat, venue.lng], {
-          icon: createMarkerIcon(venue),
-          draggable: false
+          icon: createMarkerIcon(venue)
         }).bindPopup(createPopupHtml(venue), { maxWidth: 280 });
-
         marker.addTo(markersLayer);
 
-        const row = document.createElement('button');
-        row.type = 'button';
-        row.className = 'w-full text-left p-2.5 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-300 transition flex items-start gap-2.5 shadow-sm group';
-        row.innerHTML = `
-          <span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="background-color: ${cat.color};">
-            ${isClosed ? '<span class="text-[13px] leading-none">✝</span>' : venue.num}
-          </span>
+        const itemBtn = document.createElement('button');
+        itemBtn.type = 'button';
+        itemBtn.className = 'w-full p-2.5 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-300 transition flex items-start gap-2.5 shadow-sm text-left group';
+        itemBtn.innerHTML = `
+          <span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="background-color: ${cat.color};">${venue.category === 'uncertain' ? '✝' : venue.num}</span>
           <div class="min-w-0 flex-1">
             <div class="text-xs font-bold text-slate-900 truncate group-hover:text-blue-700">${venue.name}</div>
             <div class="text-[11px] text-slate-500 truncate mt-0.5">${venue.address}</div>
-            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+            <div class="mt-1 flex items-center gap-1 flex-wrap">
               <span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${cat.shortLabel}</span>
-              ${servesAlcohol ? '<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">🍺 Alkohol</span>' : ''}
-              ${isAfter20 ? '<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">🌙 22:00+</span>' : ''}
+              ${venue.servesAlcohol ? '<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">🍺 Alkohol</span>' : ''}
+              ${venue.after20Alcohol ? '<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">🌙 22:00+</span>' : ''}
             </div>
           </div>
         `;
-        row.addEventListener('click', () => {
+        itemBtn.addEventListener('click', () => {
           map.flyTo([venue.lat, venue.lng], Math.max(map.getZoom(), 16), { duration: 0.55 });
           setTimeout(() => marker.openPopup(), 560);
           closeMobileSidebar();
         });
 
-        listEl.appendChild(row);
+        listEl.appendChild(itemBtn);
       });
     }
 
@@ -683,23 +684,16 @@
       document.getElementById('search-input').value = '';
       document.getElementById('clear-search-btn').classList.add('hidden');
       Object.keys(CATEGORIES).forEach(k => activeCategories.add(k));
-      updateFilterButtons();
+      updateAlcoholFilterButtons();
+      updateAfter20FilterButtons();
       renderCategoryFilters();
       updateView();
       fitAllVisible();
       closeMobileSidebar();
     }
 
-    function safeInvalidate() {
-      if (map) map.invalidateSize(true);
-    }
-
-    function scheduleInvalidate() {
-      safeInvalidate();
-      setTimeout(safeInvalidate, 100);
-      setTimeout(safeInvalidate, 300);
-      setTimeout(safeInvalidate, 600);
-    }
+    function safeInvalidate() { if (map) map.invalidateSize(true); }
+    function scheduleInvalidate() { safeInvalidate(); setTimeout(safeInvalidate, 100); setTimeout(safeInvalidate, 300); setTimeout(safeInvalidate, 600); }
 
     function toggleMobileSidebar() {
       const sidebar = document.getElementById('sidebar');
@@ -724,43 +718,18 @@
         showStatusBanner('A Leaflet térképkönyvtár nem töltődött be.', true);
         return;
       }
-      if (map) {
-        scheduleInvalidate();
-        return;
-      }
+      if (map) { scheduleInvalidate(); return; }
 
       map = L.map('map', { center: [47.330, 17.468], zoom: 14, zoomControl: true });
 
-      const esriStreetLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
-        { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
-      );
-      const esriTopoLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
-        { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
-      );
-      const esriSatelliteLayer = L.tileLayer(
-        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
-        { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
-      );
-      const openTopoLayer = L.tileLayer(
-        'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
-        { attribution: '&copy; OpenTopoMap', subdomains: 'abc', maxZoom: 17 }
-      );
+      esriSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
+      esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
+      esriTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
+      openTopoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenTopoMap', subdomains: 'abc', maxZoom: 17 });
 
       showStatusBanner('Térkép betöltése...', false);
       const handleTileLoad = () => { activeTileErrors = 0; hideStatusBanner(); };
 
-      esriStreetLayer.on('tileload', handleTileLoad);
-      esriStreetLayer.on('tileerror', () => {
-        activeTileErrors++;
-        if (activeTileErrors >= 3 && !fallbackActivated) {
-          fallbackActivated = true;
-          if (map.hasLayer(esriStreetLayer)) map.removeLayer(esriStreetLayer);
-          esriTopoLayer.addTo(map);
-        }
-      });
-      esriTopoLayer.on('tileload', handleTileLoad);
       esriSatelliteLayer.on('tileload', handleTileLoad);
       esriSatelliteLayer.on('tileerror', () => {
         activeTileErrors++;
@@ -774,7 +743,7 @@
       esriTopoLayer.on('tileload', handleTileLoad);
       openTopoLayer.on('tileload', handleTileLoad);
 
-      // Alapértelmezett térképréteg: Esri Műholdkép
+      // Alapértelmezett térképréteg: Esri Műhold
       esriSatelliteLayer.addTo(map);
 
       L.control.layers({
@@ -786,8 +755,10 @@
 
       markersLayer = L.layerGroup().addTo(map);
 
-      updateFilterBadges();
-      updateFilterButtons();
+      updateAlcoholBadge();
+      updateAfter20Badge();
+      updateAlcoholFilterButtons();
+      updateAfter20FilterButtons();
       renderCategoryFilters();
       updateView();
       scheduleInvalidate();
@@ -796,16 +767,13 @@
     document.addEventListener('DOMContentLoaded', () => {
       try {
         initMap();
-
         const searchInput = document.getElementById('search-input');
         const clearSearchBtn = document.getElementById('clear-search-btn');
-
         searchInput.addEventListener('input', (e) => {
           searchQuery = e.target.value;
           clearSearchBtn.classList.toggle('hidden', !searchQuery);
           updateView();
         });
-
         clearSearchBtn.addEventListener('click', () => {
           searchQuery = '';
           searchInput.value = '';
@@ -813,26 +781,22 @@
           updateView();
           searchInput.focus();
         });
-
         document.getElementById('reset-and-fit-btn').addEventListener('click', resetFiltersAndFit);
         document.getElementById('header-fit-btn').addEventListener('click', fitAllVisible);
-
         document.querySelectorAll('.alcohol-filter-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             alcoholFilter = btn.dataset.alcoholFilter;
-            updateFilterButtons();
+            updateAlcoholFilterButtons();
             updateView();
           });
         });
-
         document.querySelectorAll('.after20-filter-btn').forEach(btn => {
           btn.addEventListener('click', () => {
             after20Filter = btn.dataset.after20Filter;
-            updateFilterButtons();
+            updateAfter20FilterButtons();
             updateView();
           });
         });
-
         document.getElementById('mobile-toggle-btn').addEventListener('click', toggleMobileSidebar);
         document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
         document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
@@ -842,11 +806,7 @@
       }
     });
 
-    window.addEventListener('load', () => {
-      if (!map) initMap();
-      scheduleInvalidate();
-    });
-
+    window.addEventListener('load', () => { if (!map) initMap(); scheduleInvalidate(); });
     window.addEventListener('resize', () => safeInvalidate());
   </script>
 </body>
