@@ -203,7 +203,6 @@
   <!-- Fix felső fejléc (64px) -->
   <header id="app-header" class="bg-slate-900 text-white border-b border-slate-700/80 shadow-md flex items-center justify-between px-4">
     <div class="flex items-center gap-3 min-w-0">
-      <!-- Mobil oldalsáv kapcsoló -->
       <button
         id="mobile-toggle-btn"
         type="button"
@@ -251,7 +250,6 @@
 
   <!-- Fix bal oldalsáv (340px asztali nézeten, mobilon összecsukható) -->
   <aside id="sidebar" class="custom-scroll">
-    <!-- Keresőmező -->
     <div class="p-3.5 border-b border-slate-200 bg-slate-50 sticky top-0 z-10">
       <div class="flex items-center justify-between mb-2 md:hidden">
         <span class="text-xs font-bold text-slate-700">Lista és szűrők</span>
@@ -284,7 +282,6 @@
         </button>
       </div>
 
-      <!-- Kategóriaszűrők -->
       <div class="mt-3">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Kategóriák</span>
@@ -293,100 +290,42 @@
         <div id="category-filters" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <!-- Ellenőrzés / Rögzítés szűrő -->
       <div class="mt-2.5 pt-2.5 border-t border-slate-200">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pozíció ellenőrzése</span>
           <span id="verified-count-badge" class="text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">0 / 0 rögzítve</span>
         </div>
         <div class="grid grid-cols-3 gap-1">
-          <button
-            type="button"
-            data-verified-filter="all"
-            class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-slate-900 text-white border-slate-900"
-          >
-            Mind
-          </button>
-          <button
-            type="button"
-            data-verified-filter="verified"
-            class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
-          >
-            ✓ Fix
-          </button>
-          <button
-            type="button"
-            data-verified-filter="unverified"
-            class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
-          >
-            Még nincs
-          </button>
+          <button type="button" data-verified-filter="all" class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-slate-900 text-white border-slate-900">Mind</button>
+          <button type="button" data-verified-filter="verified" class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">✓ Fix</button>
+          <button type="button" data-verified-filter="unverified" class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">Még nincs</button>
         </div>
       </div>
 
-      <!-- Alkohol szűrő -->
       <div class="mt-2.5 pt-2.5 border-t border-slate-200">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Alkoholfogyasztás</span>
           <span id="alcohol-count-badge" class="text-[11px] font-semibold text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full">0 hely</span>
         </div>
         <div class="grid grid-cols-3 gap-1">
-          <button
-            type="button"
-            data-alcohol-filter="all"
-            class="alcohol-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-slate-900 text-white border-slate-900"
-          >
-            Mind
-          </button>
-          <button
-            type="button"
-            data-alcohol-filter="yes"
-            class="alcohol-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
-          >
-            🍺 Van
-          </button>
-          <button
-            type="button"
-            data-alcohol-filter="no"
-            class="alcohol-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
-          >
-            Nincs
-          </button>
+          <button type="button" data-alcohol-filter="all" class="alcohol-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-slate-900 text-white border-slate-900">Mind</button>
+          <button type="button" data-alcohol-filter="yes" class="alcohol-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">🍺 Van</button>
+          <button type="button" data-alcohol-filter="no" class="alcohol-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">Nincs</button>
         </div>
       </div>
 
-      <!-- 22:00 utáni alkoholfogyasztás szűrő -->
       <div class="mt-2.5 pt-2.5 border-t border-slate-200">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Alkohol 22:00 után</span>
           <span id="after20-count-badge" class="text-[11px] font-semibold text-indigo-800 bg-indigo-100 px-2 py-0.5 rounded-full">0 hely</span>
         </div>
         <div class="grid grid-cols-3 gap-1">
-          <button
-            type="button"
-            data-after20-filter="all"
-            class="after20-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-slate-900 text-white border-slate-900"
-          >
-            Mind
-          </button>
-          <button
-            type="button"
-            data-after20-filter="yes"
-            class="after20-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
-          >
-            🌙 Van
-          </button>
-          <button
-            type="button"
-            data-after20-filter="no"
-            class="after20-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100"
-          >
-            Nincs
-          </button>
+          <button type="button" data-after20-filter="all" class="after20-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-slate-900 text-white border-slate-900">Mind</button>
+          <button type="button" data-after20-filter="yes" class="after20-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">🌙 Van</button>
+          <button type="button" data-after20-filter="no" class="after20-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">Nincs</button>
         </div>
       </div>
 
-      <!-- Szűrők törlése gomb -->
       <button
         id="reset-and-fit-btn"
         type="button"
@@ -398,43 +337,26 @@
         Szűrők törlése / Összes megjelenítése
       </button>
 
-      <!-- Pozíciók exportálása és visszaállítása -->
       <div class="mt-2.5 grid grid-cols-1 gap-1.5 pt-2.5 border-t border-slate-200">
-        <button
-          id="open-add-venue-btn"
-          type="button"
-          class="w-full py-1.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-[11px] font-semibold shadow-sm transition flex items-center justify-center gap-1.5"
-        >
+        <button id="open-add-venue-btn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-[11px] font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
           </svg>
           Új hely hozzáadása
         </button>
-        <button
-          id="export-coords-btn"
-          type="button"
-          class="w-full py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-[11px] font-semibold shadow-sm transition flex items-center justify-center gap-1.5"
-        >
+        <button id="export-coords-btn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-[11px] font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
           Módosított pozíciók exportálása (JSON)
         </button>
-        <button
-          id="open-deleted-btn"
-          type="button"
-          class="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-semibold transition flex items-center justify-center gap-1.5"
-        >
+        <button id="open-deleted-btn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" />
           </svg>
           Törölt helyek (<span id="deleted-count-label">0</span>)
         </button>
-        <button
-          id="restore-defaults-btn"
-          type="button"
-          class="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-red-50 border border-slate-300 hover:border-red-300 text-slate-700 hover:text-red-700 text-[11px] font-semibold transition flex items-center justify-center gap-1.5"
-        >
+        <button id="restore-defaults-btn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-red-50 border border-slate-300 hover:border-red-300 text-slate-700 hover:text-red-700 text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
           <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
           </svg>
@@ -443,10 +365,8 @@
       </div>
     </div>
 
-    <!-- Interaktív vendéglátóhely lista -->
     <div id="venue-list" class="p-2.5 space-y-1.5 bg-slate-50/40"></div>
 
-    <!-- Jelmagyarázat -->
     <div class="p-3 border-t border-slate-200 bg-white text-[11px] text-slate-500">
       <div class="font-semibold text-slate-700 mb-1.5">Jelmagyarázat</div>
       <div class="grid grid-cols-2 gap-1.5">
@@ -460,14 +380,11 @@
     </div>
   </aside>
 
-  <!-- Sötét háttér mobilon -->
   <div id="sidebar-backdrop" class="hidden fixed inset-0 top-[64px] bg-slate-900/40 z-[998] md:hidden backdrop-blur-[1px]"></div>
 
-  <!-- Fix térkép konténer (pontos calc(100vh - 64px) magassággal) -->
   <main id="map-container">
     <div id="map"></div>
 
-    <!-- Szerkesztési mód felső sáv -->
     <div
       id="edit-mode-banner"
       class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[650] max-w-[92%] md:max-w-lg bg-amber-500 text-slate-950 px-4 py-2 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 border border-amber-300"
@@ -478,7 +395,6 @@
       <span>Szerkesztési mód aktív: Húzd a jelölőket a pontos helyükre!</span>
     </div>
 
-    <!-- Toast értesítő (mentés, export, visszaállítás) -->
     <div
       id="toast-notification"
       class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-[700] max-w-[90%] bg-slate-900/95 text-white px-4 py-2 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 border border-slate-700 backdrop-blur-sm transition-opacity duration-200"
@@ -487,7 +403,6 @@
       <span id="toast-text">Mentve</span>
     </div>
 
-    <!-- Betöltési / hiba értesítő sáv -->
     <div
       id="map-status-banner"
       class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 z-[600] max-w-[92%] md:max-w-md bg-white/95 border border-amber-300 text-amber-900 px-4 py-2.5 rounded-xl shadow-lg text-xs flex items-center gap-2.5 backdrop-blur-sm"
@@ -499,7 +414,7 @@
     </div>
   </main>
 
-  <!-- Egyedi megerősítő modal a helyzetek visszaállításához -->
+  <!-- Modális ablakok -->
   <div id="confirm-restore-modal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
       <div class="flex items-start gap-3">
@@ -516,25 +431,12 @@
         </div>
       </div>
       <div class="mt-5 flex items-center justify-end gap-2">
-        <button
-          id="cancel-restore-btn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-        >
-          Mégse
-        </button>
-        <button
-          id="confirm-restore-btn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-sm transition"
-        >
-          Igen, visszaállítom
-        </button>
+        <button id="cancel-restore-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Mégse</button>
+        <button id="confirm-restore-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-sm transition">Igen, visszaállítom</button>
       </div>
     </div>
   </div>
 
-  <!-- Egyedi megerősítő modal egy adott hely törléséhez (megszűnt) -->
   <div id="confirm-delete-modal" class="hidden fixed inset-0 z-[1110] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
       <div class="flex items-start gap-3">
@@ -545,31 +447,16 @@
         </div>
         <div>
           <h3 class="text-sm font-bold text-slate-900">Hely törlése (megszűnt)</h3>
-          <p id="confirm-delete-text" class="text-xs text-slate-600 mt-1 leading-relaxed">
-            Biztosan törlöd (megszűntnek jelölöd) ezt a helyet?
-          </p>
+          <p id="confirm-delete-text" class="text-xs text-slate-600 mt-1 leading-relaxed">Biztosan törlöd (megszűntnek jelölöd) ezt a helyet?</p>
         </div>
       </div>
       <div class="mt-5 flex items-center justify-end gap-2">
-        <button
-          id="cancel-delete-btn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-        >
-          Mégse
-        </button>
-        <button
-          id="confirm-delete-btn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-sm transition"
-        >
-          Törlés (megszűnt)
-        </button>
+        <button id="cancel-delete-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Mégse</button>
+        <button id="confirm-delete-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-sm transition">Törlés (megszűnt)</button>
       </div>
     </div>
   </div>
 
-  <!-- Törölt helyek kezelő modal -->
   <div id="deleted-venues-modal" class="hidden fixed inset-0 z-[1105] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-slate-200 max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -577,38 +464,16 @@
           <h3 class="text-sm font-bold text-slate-900">Törölt (megszűnt) helyek</h3>
           <p class="text-[11px] text-slate-500 mt-0.5">Ezek a helyek jelenleg el vannak rejtve a térképről.</p>
         </div>
-        <button
-          id="close-deleted-modal-btn"
-          type="button"
-          class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold"
-          aria-label="Bezárás"
-        >
-          ✕
-        </button>
+        <button id="close-deleted-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold" aria-label="Bezárás">✕</button>
       </div>
-
       <div id="deleted-venues-list" class="my-3 space-y-2 overflow-y-auto custom-scroll flex-1 max-h-[50vh]"></div>
-
       <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-        <button
-          id="restore-all-deleted-btn"
-          type="button"
-          class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition disabled:opacity-40 disabled:pointer-events-none"
-        >
-          Összes visszaállítása
-        </button>
-        <button
-          id="close-deleted-modal-footer-btn"
-          type="button"
-          class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-        >
-          Bezárás
-        </button>
+        <button id="restore-all-deleted-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition disabled:opacity-40 disabled:pointer-events-none">Összes visszaállítása</button>
+        <button id="close-deleted-modal-footer-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Bezárás</button>
       </div>
     </div>
   </div>
 
-  <!-- Új hely hozzáadása modal -->
   <div id="add-venue-modal" class="hidden fixed inset-0 z-[1115] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -616,86 +481,40 @@
           <h3 class="text-sm font-bold text-slate-900">Új hely hozzáadása</h3>
           <p class="text-[11px] text-slate-500 mt-0.5">A térkép aktuális közepére kerül, utána áthúzható.</p>
         </div>
-        <button
-          id="close-add-venue-modal-btn"
-          type="button"
-          class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold"
-          aria-label="Bezárás"
-        >
-          ✕
-        </button>
+        <button id="close-add-venue-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold" aria-label="Bezárás">✕</button>
       </div>
-
       <form id="add-venue-form" class="mt-3 space-y-3">
         <div>
           <label for="add-venue-name" class="block text-[11px] font-semibold text-slate-700 mb-1">Név *</label>
-          <input
-            id="add-venue-name"
-            type="text"
-            required
-            placeholder="pl. Új Kávézó"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
+          <input id="add-venue-name" type="text" required placeholder="pl. Új Kávézó" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
         <div>
           <label for="add-venue-address" class="block text-[11px] font-semibold text-slate-700 mb-1">Cím *</label>
-          <input
-            id="add-venue-address"
-            type="text"
-            required
-            placeholder="pl. Fő tér 1."
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
+          <input id="add-venue-address" type="text" required placeholder="pl. Fő tér 1." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
         <div>
           <label for="add-venue-category" class="block text-[11px] font-semibold text-slate-700 mb-1">Kategória *</label>
-          <select
-            id="add-venue-category"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          ></select>
+          <select id="add-venue-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></select>
         </div>
         <div>
           <label for="add-venue-note" class="block text-[11px] font-semibold text-slate-700 mb-1">Megjegyzés (opcionális)</label>
-          <input
-            id="add-venue-note"
-            type="text"
-            placeholder="pl. Nyitva: H–V"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
+          <input id="add-venue-note" type="text" placeholder="pl. Nyitva: H–V" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
-
         <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition">
-          <input
-            id="add-venue-closed"
-            type="checkbox"
-            class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-600 focus:ring-red-500"
-          />
+          <input id="add-venue-closed" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-600 focus:ring-red-500" />
           <div class="text-[11px] leading-snug">
             <span class="font-semibold text-slate-800 block">Már bezárt / megszűnt hely</span>
-            <span class="text-slate-50">Bejelölve fekete <strong>✝ Bezárt / Megszűnt</strong> jelölővel mentődik (és elrejthető a Törölt helyek közé).</span>
+            <span class="text-slate-500">Bejelölve fekete <strong>✝ Bezárt / Megszűnt</strong> jelölővel mentődik (és elrejthető a Törölt helyek közé).</span>
           </div>
         </label>
-
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button
-            id="cancel-add-venue-btn"
-            type="button"
-            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-          >
-            Mégse
-          </button>
-          <button
-            type="submit"
-            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition"
-          >
-            Hozzáadás
-          </button>
+          <button id="cancel-add-venue-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Mégse</button>
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">Hozzáadás</button>
         </div>
       </form>
     </div>
   </div>
 
-  <!-- Hely szerkesztése modal -->
   <div id="edit-venue-modal" class="hidden fixed inset-0 z-[1120] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
       <div class="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -703,67 +522,29 @@
           <h3 class="text-sm font-bold text-slate-900">Hely szerkesztése</h3>
           <p id="edit-venue-subtitle" class="text-[11px] text-slate-500 mt-0.5">Adatok utólagos módosítása</p>
         </div>
-        <button
-          id="close-edit-venue-modal-btn"
-          type="button"
-          class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold"
-          aria-label="Bezárás"
-        >
-          ✕
-        </button>
+        <button id="close-edit-venue-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold" aria-label="Bezárás">✕</button>
       </div>
-
       <form id="edit-venue-form" class="mt-3 space-y-3">
         <input id="edit-venue-num" type="hidden" />
         <div>
           <label for="edit-venue-name" class="block text-[11px] font-semibold text-slate-700 mb-1">Név *</label>
-          <input
-            id="edit-venue-name"
-            type="text"
-            required
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
+          <input id="edit-venue-name" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
         <div>
           <label for="edit-venue-address" class="block text-[11px] font-semibold text-slate-700 mb-1">Cím *</label>
-          <input
-            id="edit-venue-address"
-            type="text"
-            required
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
+          <input id="edit-venue-address" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
         <div>
           <label for="edit-venue-category" class="block text-[11px] font-semibold text-slate-700 mb-1">Kategória *</label>
-          <select
-            id="edit-venue-category"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          ></select>
+          <select id="edit-venue-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></select>
         </div>
         <div>
           <label for="edit-venue-note" class="block text-[11px] font-semibold text-slate-700 mb-1">Megjegyzés (opcionális)</label>
-          <input
-            id="edit-venue-note"
-            type="text"
-            placeholder="pl. Nyitva: H–V"
-            class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
-          />
+          <input id="edit-venue-note" type="text" placeholder="pl. Nyitva: H–V" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
         </div>
-
         <div class="pt-2 flex items-center justify-end gap-2">
-          <button
-            id="cancel-edit-venue-btn"
-            type="button"
-            class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition"
-          >
-            Mégse
-          </button>
-          <button
-            type="submit"
-            class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition"
-          >
-            Mentés
-          </button>
+          <button id="cancel-edit-venue-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Mégse</button>
+          <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">Mentés</button>
         </div>
       </form>
     </div>
@@ -773,54 +554,21 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
-    // Kategóriák definíciója és színkódolása
     const CATEGORIES = {
-      pub: {
-        id: 'pub',
-        label: 'Kocsmák, sörözők, bárok, klubok',
-        shortLabel: 'Kocsmák & Bárok',
-        color: '#2563eb'
-      },
-      restaurant: {
-        id: 'restaurant',
-        label: 'Éttermek, vendéglők, bisztrók',
-        shortLabel: 'Éttermek',
-        color: '#dc2626'
-      },
-      fastfood: {
-        id: 'fastfood',
-        label: 'Gyorséttermek, pizzériák, büfék',
-        shortLabel: 'Gyorséttermek',
-        color: '#ea580c'
-      },
-      cafe: {
-        id: 'cafe',
-        label: 'Kávézók, cukrászdák, fagyizók',
-        shortLabel: 'Kávézók & Fagyi',
-        color: '#db2777'
-      },
-      sport: {
-        id: 'sport',
-        label: 'Sportlétesítményi és egyéb büfék',
-        shortLabel: 'Sport & Egyéb',
-        color: '#16a34a'
-      },
-      uncertain: {
-        id: 'uncertain',
-        label: 'Bezárt / megszűnt helyek',
-        shortLabel: '✝ Bezárt / Megszűnt',
-        color: '#0f172a'
-      }
+      pub: { id: 'pub', label: 'Kocsmák, sörözők, bárok, klubok', shortLabel: 'Kocsmák & Bárok', color: '#2563eb' },
+      restaurant: { id: 'restaurant', label: 'Éttermek, vendéglők, bisztrók', shortLabel: 'Éttermek', color: '#dc2626' },
+      fastfood: { id: 'fastfood', label: 'Gyorséttermek, pizzériák, büfék', shortLabel: 'Gyorséttermek', color: '#ea580c' },
+      cafe: { id: 'cafe', label: 'Kávézók, cukrászdák, fagyizók', shortLabel: 'Kávézók & Fagyi', color: '#db2777' },
+      sport: { id: 'sport', label: 'Sportlétesítményi és egyéb büfék', shortLabel: 'Sport & Egyéb', color: '#16a34a' },
+      uncertain: { id: 'uncertain', label: 'Bezárt / megszűnt helyek', shortLabel: '✝ Bezárt / Megszűnt', color: '#0f172a' }
     };
 
-    // Pápai vendéglátóhelyek listája (Pápa központ: 47.329, 17.468)
     const VENUES = [
-      // 1. Kocsmák, sörözők, bárok, klubok (kék, #2563eb)
       { num: '1', name: 'A Nyolc – Nekünk Nyolc', category: 'pub', address: 'Nyolcadik u. 1.', note: '', lat: 47.333639, lng: 17.483733 },
-      { num: '2', name: 'Aréna Music Pub', category: 'pub', address: 'Korvin u. 16.', note: 'A listában: Korvin utca', lat: 47.329377, lng: 17.463010 },
+      { num: '2', name: 'Aréna Music Pub', category: 'pub', address: 'Korvin u. 16.', note: '', lat: 47.329377, lng: 17.46301 },
       { num: '3', name: 'Borpatika Szeszcentrum', category: 'pub', address: 'Fő u. 18.', note: '', lat: 47.329585, lng: 17.468444 },
       { num: '4', name: 'Csobolyó Italüzlet', category: 'pub', address: 'Március 15. tér 8.', note: '', lat: 47.327618, lng: 17.468144 },
-      { num: '5', name: 'Fekete Lyuk – Black Hole Pub', category: 'pub', address: 'Korvin u. 19.', note: '', lat: 47.329290, lng: 17.462865 },
+      { num: '5', name: 'Fekete Lyuk – Black Hole Pub', category: 'pub', address: 'Korvin u. 19.', note: '', lat: 47.32929, lng: 17.462865 },
       { num: '6', name: 'Klastrom Borozó', category: 'pub', address: 'Kígyó u. 19.', note: '', lat: 47.331508, lng: 17.462838 },
       { num: '7', name: 'Kocsis Söröző és Pizzéria', category: 'pub', address: 'Esterházy út 29.', note: '', lat: 47.339899, lng: 17.459893 },
       { num: '8', name: 'Kultúrkocsma', category: 'pub', address: 'Erzsébet liget 1.', note: '', lat: 47.333795, lng: 17.461873 },
@@ -828,77 +576,58 @@
       { num: '10', name: 'Oázis Bisztró', category: 'pub', address: 'Kopja u. 1.', note: '', lat: 47.305411, lng: 17.493185 },
       { num: '11', name: 'Reaktor Romoskocsma', category: 'pub', address: 'Várkert út 2.', note: '', lat: 47.333704, lng: 17.472714 },
       { num: '12', name: 'Sakáltanya', category: 'pub', address: 'Erkel Ferenc u. 23.', note: '', lat: 47.325552, lng: 17.457823 },
-      { num: '13', name: 'Somló Borozó', category: 'pub', address: 'Jókai Mór u. 72.', note: '', lat: 47.3206, lng: 17.4728 },
-      { num: '14', name: 'Vadkacsa Büfé', category: 'pub', address: 'Somlai út 27.', note: 'A listában: Somlai út 25.', lat: 47.320956, lng: 17.468433 },
-
-      // 2. Éttermek, vendéglők, bisztrók (piros, #dc2626)
-      { num: '16', name: 'Bisztró de la Place', category: 'restaurant', address: 'Fő tér 21.', note: '', lat: 47.330810, lng: 17.465118 },
+      { num: '13', name: 'Somló Borozó', category: 'pub', address: 'Jókai Mór u. 72.', note: '', lat: 47.32364, lng: 17.474238 },
+      { num: '14', name: 'Vadkacsa Büfé', category: 'pub', address: 'Somlai út 27.', note: '', lat: 47.320956, lng: 17.468433 },
+      { num: '16', name: 'Bisztró de la Place', category: 'restaurant', address: 'Fő tér 21.', note: '', lat: 47.33081, lng: 17.465118 },
       { num: '17', name: 'Camping Oázis Étterem', category: 'restaurant', address: 'Várkert út 7.', note: '', lat: 47.338266, lng: 17.473766 },
       { num: '18', name: 'Déli 12', category: 'restaurant', address: 'Celli út 88/A', note: '', lat: 47.323669, lng: 17.449808 },
       { num: '19', name: 'Gambrinus Étterem', category: 'restaurant', address: 'Árok u. 20.', note: '', lat: 47.326425, lng: 17.465301 },
-      { num: '20', name: 'Gólyafészek Vendéglő', category: 'restaurant', address: 'Jókai Mór u. 45.', note: '', lat: 47.323814, lng: 17.474130 },
+      { num: '20', name: 'Gólyafészek Vendéglő', category: 'restaurant', address: 'Jókai Mór u. 45.', note: '', lat: 47.323814, lng: 17.47413 },
       { num: '21', name: 'Gróf11 Étterem', category: 'restaurant', address: 'Gróf út 11.', note: '', lat: 47.332817, lng: 17.472221 },
       { num: '23', name: 'Intro Café & Restaurant', category: 'restaurant', address: 'Kossuth Lajos u. 22.', note: '', lat: 47.328981, lng: 17.467285 },
       { num: '24', name: 'Jack Bár és Konyhája', category: 'restaurant', address: 'Fő tér 12.', note: '', lat: 47.331363, lng: 17.467071 },
       { num: '26', name: 'Kissétterem', category: 'restaurant', address: 'Pápai út 21.', note: '', lat: 47.297037, lng: 17.443575 },
       { num: '27', name: 'Korvin Étterem', category: 'restaurant', address: 'Korvin u. 16–18.', note: '', lat: 47.329334, lng: 17.463359 },
-      { num: '28', name: 'RedBox Étterem & Pub', category: 'restaurant', address: 'Kossuth Lajos u. 34.', note: 'A 8. pontban megszűntként is említve', lat: 47.328054, lng: 17.468036 },
+      { num: '28', name: 'RedBox Étterem & Pub', category: 'restaurant', address: 'Kossuth Lajos u. 34.', note: '', lat: 47.328054, lng: 17.468036 },
       { num: '29', name: 'Sultan Ahmet Restaurant & Café', category: 'restaurant', address: 'Fő tér 15.', note: '', lat: 47.330614, lng: 17.466373 },
-      { num: '30', name: 'Várkert Étterem', category: 'restaurant', address: 'Várkert út 5.', note: '', lat: 47.336547, lng: 17.473530 },
+      { num: '30', name: 'Várkert Étterem', category: 'restaurant', address: 'Várkert út 5.', note: '', lat: 47.336547, lng: 17.47353 },
       { num: '32', name: 'Viktória Önkiszolgáló', category: 'restaurant', address: 'Vízmű u. 7/C', note: '', lat: 47.316134, lng: 17.482971 },
       { num: '34', name: 'VitaFit Étterem és Kávézó', category: 'restaurant', address: 'Kossuth Lajos u. 18.', note: '', lat: 47.329319, lng: 17.466841 },
-
-      // 3. Gyorséttermek, pizzériák, büfék (narancs, #ea580c)
       { num: '35', name: 'Boszorkánykonyha', category: 'fastfood', address: 'Rákóczi Ferenc u. 10.', note: '', lat: 47.327938, lng: 17.465488 },
-      { num: '36', name: 'Döner King', category: 'fastfood', address: 'Közép u. 6. / Fő u. 23.', note: '', lat: 47.3274, lng: 17.4666 },
-      { num: '37', name: 'Family Pizzéria', category: 'fastfood', address: 'Szabadság u. 5.', note: '', lat: 47.3242, lng: 17.4756 },
       { num: '38', name: 'Fincsi Falatozó', category: 'fastfood', address: 'Major u. 19.', note: '', lat: 47.32769, lng: 17.465574 },
       { num: '39', name: 'Kattani Gyros', category: 'fastfood', address: 'Deák Ferenc u. 10.', note: '', lat: 47.328498, lng: 17.467897 },
-      { num: '40', name: 'Kebap & Pizza House', category: 'fastfood', address: 'Jókai Mór u. 27.', note: '', lat: 47.325080, lng: 17.472709 },
-      { num: '41', name: 'Konyhaház Fecske – Pizza Aqua', category: 'fastfood', address: 'Fecske u. 3.', note: '', lat: 47.340190, lng: 17.455859 },
+      { num: '40', name: 'Kebap & Pizza House', category: 'fastfood', address: 'Jókai Mór u. 27.', note: '', lat: 47.32508, lng: 17.472709 },
+      { num: '41', name: 'Konyhaház Fecske – Pizza Aqua', category: 'fastfood', address: 'Fecske u. 3.', note: '', lat: 47.34019, lng: 17.455859 },
       { num: '43', name: 'Lángos Tanya', category: 'fastfood', address: 'Szabadság u. 1/A', note: '', lat: 47.331177, lng: 17.469624 },
       { num: '45', name: 'Magyar Lángos', category: 'fastfood', address: 'Kossuth Lajos u. 4.', note: '', lat: 47.330003, lng: 17.466234 },
-      { num: '46', name: 'Margaréta Büfé', category: 'fastfood', address: 'Vásár u. 15.', note: '', lat: 47.3234, lng: 17.4776 },
       { num: '47', name: "McDonald's és McCafé", category: 'fastfood', address: 'Celli út 11.', note: '', lat: 47.329439, lng: 17.458767 },
       { num: '48', name: 'Pepó Pizza Bár', category: 'fastfood', address: 'Wesselényi u. 5/A', note: '', lat: 47.317785, lng: 17.478701 },
       { num: '49', name: 'Rózsa Pecsenyéző', category: 'fastfood', address: 'Prémium Center', note: '', lat: 47.329992, lng: 17.457603 },
-
-      // 4. Kávézók, cukrászdák, fagyizók (rózsaszín, #db2777)
       { num: '50', name: 'A Kék Fagyizó', category: 'cafe', address: 'Somlai út 65.', note: '', lat: 47.319158, lng: 17.465322 },
       { num: '51', name: 'Azzurro', category: 'cafe', address: 'Fő utca', note: '', lat: 47.330803, lng: 17.466642 },
       { num: '52', name: 'BORIS – bor. kenyér. mindenmás', category: 'cafe', address: 'Celli út 65.', note: '', lat: 47.324589, lng: 17.450672 },
-      { num: '53', name: 'Cafe Mug', category: 'cafe', address: 'Rákóczi u. 8.', note: '', lat: 47.328490, lng: 17.466760 },
-      { num: '54', name: 'Csiribiri Cukrászda', category: 'cafe', address: 'Jókai u. 20.', note: '', lat: 47.326069, lng: 17.472210 },
+      { num: '53', name: 'Cafe Mug', category: 'cafe', address: 'Rákóczi u. 8.', note: '', lat: 47.32849, lng: 17.46676 },
+      { num: '54', name: 'Csiribiri Cukrászda', category: 'cafe', address: 'Jókai u. 20.', note: '', lat: 47.326069, lng: 17.47221 },
       { num: '57', name: 'Huni Bubble Tea', category: 'cafe', address: 'Celli út 21.', note: '', lat: 47.329799, lng: 17.457039 },
-      { num: '58', name: 'Igal Fagyizó', category: 'cafe', address: 'Igal u. 1.', note: '', lat: 47.304029, lng: 17.502111 },
-      { num: '59', name: 'Kert Kávézó', category: 'cafe', address: 'Várkert', note: '', lat: 47.336260, lng: 17.464136 },
-      { num: '61', name: 'Mackó Cukrászda', category: 'cafe', address: 'Tisza Kálmán u. 48/2.', note: '', lat: 47.3312, lng: 17.4622 },
+      { num: '59', name: 'Kert Kávézó', category: 'cafe', address: 'Várkert', note: '', lat: 47.33626, lng: 17.464136 },
       { num: '62', name: 'Pannonia Reformata Kávézó', category: 'cafe', address: 'Fő u. 6.', note: '', lat: 47.330548, lng: 17.467146 },
       { num: '63', name: 'Ricsi Cukrászda', category: 'cafe', address: 'Veszprémi út 3.', note: '', lat: 47.327952, lng: 17.468197 },
-      { num: '64', name: 'Thai Fagyizó', category: 'cafe', address: 'Fő u. 22.', note: '', lat: 47.329490, lng: 17.468616 },
-      { num: '65', name: 'Büfé és Fagyizó', category: 'cafe', address: 'Veszprémi út 45.', note: '', lat: 47.3175, lng: 17.4745 },
-
-      // 5. Sportlétesítményi és egyéb büfék (zöld, #16a34a) – pontosított koordinátákkal
-      { num: '66', name: 'Csarnok Bistro', category: 'sport', address: 'Várkert út', note: 'Sportlétesítményi vendéglátás', lat: 47.335136, lng: 17.471899 },
-      { num: '67', name: 'Mozibüfé', category: 'sport', address: 'Fő tér környéke', note: 'Időszakos / rendezvényhez kötött', lat: 47.328596, lng: 17.468047 },
-      { num: '68', name: 'Panoráma Terasz', category: 'sport', address: 'Pápa', note: 'Sportlétesítményi vendéglátás', lat: 47.337612, lng: 17.480487 },
-      { num: '69', name: 'PELC Büfé', category: 'sport', address: 'Pápa', note: 'Sportlétesítményi vendéglátás', lat: 47.334813, lng: 17.473336 },
-      { num: '70', name: 'Sport Centrum Büfé', category: 'sport', address: 'Pápa', note: 'Sportlétesítményi vendéglátás', lat: 47.339528, lng: 17.469426 },
-      // 6. Bizonytalan / megszűnt helyek (szürke, #64748b) – pontosított koordinátákkal és kategóriákkal
-      { num: 'B1', name: 'Csillag Borozó', category: 'pub', address: 'Március 15. tér 15.', note: 'Bizonytalan működésű', lat: 47.329101, lng: 17.469388 },
-      { num: 'B2', name: 'Ditlin Bár', category: 'uncertain', address: 'Pápa', note: 'Bizonytalan működésű', lat: 47.331835, lng: 17.463498 },
-      { num: 'B3', name: 'Igal Presszó', category: 'pub', address: 'Igal u. környéke', note: 'Bizonytalan működésű', lat: 47.303971, lng: 17.496972 },
-      { num: 'B4', name: 'Kékparadicsom Gyros', category: 'uncertain', address: 'Pápa', note: 'Bizonytalan működésű', lat: 47.3248, lng: 17.4718 },
-      { num: 'B5', name: 'Márka Büfé', category: 'pub', address: 'Pápa', note: 'Bizonytalan működésű', lat: 47.317047, lng: 17.483427 },
-      { num: 'B6', name: 'Dinnyés Büfé', category: 'uncertain', address: 'Pápa', note: 'Bizonytalan működésű', lat: 47.3212, lng: 17.466 },
-      { num: 'B7', name: 'Marton Fagyizó és Cukrászda', category: 'cafe', address: 'Pápa', note: 'Bizonytalan működésű', lat: 47.329421, lng: 17.466481 },
-      { num: 'B8', name: 'Rockfood83', category: 'fastfood', address: 'Pápa', note: 'Bizonytalan működésű', lat: 47.325058, lng: 17.451450 },
-      { num: 'B9', name: 'Box utca 1–2.', category: 'fastfood', address: 'Pápa', note: 'Bizonytalan működésű', lat: 47.323698, lng: 17.449250 },
-      { num: 'M1', name: 'Szomszéd Kávézó', category: 'uncertain', address: 'Pápa', note: 'Megszűntként bejelentve', lat: 47.3262, lng: 17.469 },
-      { num: 'M2', name: 'Havanna', category: 'pub', address: 'Eötvös u.', note: 'Megszűntként bejelentve', lat: 47.328148, lng: 17.463745 },
-      { num: 'M3', name: 'Vén postás', category: 'pub', address: 'Pápa', note: 'Megszűntként bejelentve', lat: 47.328167, lng: 17.466835 },
-      { num: 'M4', name: 'Nádor kávézó Esterházy kastély', category: 'cafe', address: 'Fő tér 12. (Esterházy-kastély)', note: 'Megszűntként bejelentve', lat: 47.332886, lng: 17.464217 },
-      { num: 'M5', name: 'Hangár 61', category: 'pub', address: 'Vak Bottyán utca 61.', note: 'Megszűntként bejelentve', lat: 47.331886, lng: 17.451246 },
+      { num: '64', name: 'Thai Fagyizó', category: 'cafe', address: 'Fő u. 22.', note: '', lat: 47.32949, lng: 17.468616 },
+      { num: '66', name: 'Csarnok Bistro', category: 'sport', address: 'Várkert út', note: '', lat: 47.335136, lng: 17.471899 },
+      { num: '67', name: 'Mozibüfé', category: 'sport', address: 'Fő tér környéke', note: '', lat: 47.328596, lng: 17.468047 },
+      { num: '68', name: 'Panoráma Terasz', category: 'sport', address: 'Pápa', note: '', lat: 47.323916, lng: 17.449529 },
+      { num: '69', name: 'PELC Büfé', category: 'sport', address: 'Pápa', note: '', lat: 47.334813, lng: 17.473336 },
+      { num: '70', name: 'Sport Centrum Büfé', category: 'sport', address: 'Pápa', note: '', lat: 47.339528, lng: 17.469426 },
+      { num: 'B1', name: 'Csillag Borozó', category: 'pub', address: 'Március 15. tér 15.', note: '', lat: 47.329101, lng: 17.469388 },
+      { num: 'B3', name: 'Igal Presszó', category: 'pub', address: 'Igal u. környéke', note: '', lat: 47.303971, lng: 17.496972 },
+      { num: 'B5', name: 'Márka Büfé', category: 'pub', address: 'Pápa', note: '', lat: 47.317047, lng: 17.483427 },
+      { num: 'B7', name: 'Marton Fagyizó és Cukrászda', category: 'cafe', address: 'Pápa', note: '', lat: 47.329421, lng: 17.466481 },
+      { num: 'B8', name: 'Rockfood83', category: 'fastfood', address: 'Pápa', note: '', lat: 47.325058, lng: 17.45145 },
+      { num: 'B9', name: 'Box utca 1–2.', category: 'fastfood', address: 'Pápa', note: '', lat: 47.323698, lng: 17.44925 },
+      { num: 'M2', name: 'Havanna', category: 'pub', address: 'Eötvös u.', note: '', lat: 47.328148, lng: 17.463745 },
+      { num: 'M3', name: 'Vén postás', category: 'pub', address: 'Pápa', note: '', lat: 47.328167, lng: 17.466835 },
+      { num: 'M4', name: 'Nádor kávézó Esterházy kastély', category: 'cafe', address: 'Fő tér 12. (Esterházy-kastély)', note: '', lat: 47.332886, lng: 17.464217 },
+      { num: 'M5', name: 'Hangár 61', category: 'pub', address: 'Vak Bottyán utca 61.', note: '', lat: 47.331886, lng: 17.451246 },
       { num: 'U1', name: 'Ricsi Cukrászda II.', category: 'cafe', address: 'Veszprémi u. 3.', note: '', lat: 47.321581, lng: 17.475659 },
       { num: 'U2', name: 'Gery Boys', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.325956, lng: 17.452732 },
       { num: 'U3', name: 'Katica/Smokey Pub/Macskajaj', category: 'uncertain', address: '-', note: '', lat: 47.325469, lng: 17.454035 },
@@ -913,55 +642,117 @@
       { num: 'U12', name: 'Ördögpince', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328639, lng: 17.466717 },
       { num: 'U13', name: 'Kattani', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328516, lng: 17.465161 },
       { num: 'U14', name: 'Hintaló söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327839, lng: 17.465054 },
-      { num: 'U15', name: 'Arany Griff Food & Bar', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330308, lng: 17.466148 },
+      { num: 'U15', name: 'Kossuth Étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330308, lng: 17.466148 },
       { num: 'U16', name: 'Diófa/Picasso', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327643, lng: 17.467682 },
       { num: 'U17', name: 'Jaguár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327563, lng: 17.467446 },
-      { num: 'U18', name: 'Fortuna coffee', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329334, lng: 17.467961 },
+      { num: 'U18', name: 'Maccabi/Fortuna coffee', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329334, lng: 17.467961 },
       { num: 'U19', name: 'Márvány étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329432, lng: 17.467162 },
       { num: 'U20', name: 'Teddy bear', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331715, lng: 17.463906 },
       { num: 'U21', name: 'Platán', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.332686, lng: 17.465601 },
-      { num: 'U22', name: 'Zabhegyező/ J & M Pizzéria, Viola brunch', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329843, lng: 17.466406 },
+      { num: 'U22', name: 'Zabhegyező/ J & M Pizzéria, Viola brunch/Lavandin Crêperie Café Chillout/Zaza grill bár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329843, lng: 17.466406 },
       { num: 'U23', name: 'Esti kornél kávéház', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330076, lng: 17.466223 },
-      { num: 'U24', name: 'Peti pizza/Szomszéd Kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330625, lng: 17.465242 },
+      { num: 'U24', name: 'Fortuna söröző/ Peti pizza', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330625, lng: 17.465242 },
       { num: 'U25', name: 'Galéria bisztró', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330792, lng: 17.465032 },
       { num: 'U26', name: 'Palermo Presszó/ Bástya Söröző', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327363, lng: 17.464791 },
       { num: 'U27', name: 'Vén Postás Kisvendéglő', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330134, lng: 17.459464 },
-      { num: 'U28', name: 'Részeg Szerzetes', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330454, lng: 17.463820 },
+      { num: 'U28', name: 'Részeg Szerzetes', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330454, lng: 17.46382 },
       { num: 'U29', name: 'Traubi Presszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.280532, lng: 17.522335 },
-      { num: 'U30', name: 'Aranyfürt', category: 'pub', address: '-', note: '', lat: 47.298907, lng: 17.447330 },
+      { num: 'U30', name: 'Aranyfürt', category: 'pub', address: '-', note: '', lat: 47.298907, lng: 17.44733 },
       { num: 'U31', name: 'Paradicsom Borozó', category: 'pub', address: '-', note: '', lat: 47.331188, lng: 17.468541 },
       { num: 'U32', name: 'Pilvax Internet Kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329021, lng: 17.462742 },
       { num: 'U33', name: 'Sztár Eszpresszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.333457, lng: 17.447909 },
       { num: 'U34', name: 'Mokka Eszpresszó', category: 'uncertain', address: '8500 Pápa, Gróf út 37.', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.333569, lng: 17.480004 },
       { num: 'U35', name: 'HeloVelo Bike & Cafe', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.325134, lng: 17.466014 },
-      { num: 'U36', name: 'Schermann József – Gondűző Kocsma', category: 'pub', address: '-', note: '', lat: 47.331330, lng: 17.468315 }
+      { num: 'U36', name: 'Schermann József – Gondűző Kocsma', category: 'pub', address: '-', note: '', lat: 47.33133, lng: 17.468315 },
+      { num: 'U37', name: 'Mizu kávézó és bár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331155, lng: 17.469608 },
+      { num: 'U38', name: 'Kínai gyorskajálda', category: 'fastfood', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330752, lng: 17.465225 },
+      { num: 'U39', name: 'Kékparadicsom Gyros és Ételbár', category: 'fastfood', address: '-', note: '', lat: 47.331086, lng: 17.468637 },
+      { num: 'U40', name: 'Lengyelpiacos büfékocsik', category: 'fastfood', address: '-', note: '', lat: 47.299373, lng: 17.495438 },
+      { num: 'U41', name: 'Tropical Club / Trend Music Club / Illusion', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.34236, lng: 17.464099 },
+      { num: 'U43', name: 'Döner King', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328941, lng: 17.468455 },
+      { num: 'U44', name: 'Koko Jambo', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328148, lng: 17.466776 },
+      { num: 'U45', name: "Kattani/ Régi Jack's Kitchen", category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329374, lng: 17.466261 },
+      { num: 'U46', name: 'Griff kebap', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330348, lng: 17.466808 },
+      { num: 'U47', name: 'Sultan Ahmet kebap', category: 'fastfood', address: '-', note: '', lat: 47.330377, lng: 17.466776 },
+      { num: 'U48', name: 'Arab kebapos', category: 'fastfood', address: '-', note: '', lat: 47.330355, lng: 17.466116 },
+      { num: 'U49', name: 'Arab fagyizó', category: 'cafe', address: '-', note: '', lat: 47.330374, lng: 17.4661 },
+      { num: 'U50', name: 'Korona Coffee & Drinks', category: 'cafe', address: '-', note: '', lat: 47.327552, lng: 17.461267 },
+      { num: 'U51', name: 'Grillázs Cukrászda', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.326287, lng: 17.462608 },
+      { num: 'U52', name: 'Aldi lángosozó', category: 'fastfood', address: '-', note: '', lat: 47.322505, lng: 17.444991 },
+      { num: "U53", name: "Peter's kávézó", category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329996, lng: 17.457329 },
+      { num: 'U54', name: 'Konyhaház Erkel', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.325672, lng: 17.457624 },
+      { num: 'U55', name: 'Elbontott söröző - faház volt', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.332279, lng: 17.466969 },
+      { num: 'U56', name: 'Régi uszoda büféje', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.332999, lng: 17.469437 },
+      { num: 'U57', name: 'Vadász kocsma', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.333719, lng: 17.472661 },
+      { num: 'U58', name: 'Griff disco', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.33025, lng: 17.466384 },
+      { num: 'U59', name: 'Arany Griff Food & Bar', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330577, lng: 17.466481 },
+      { num: 'U60', name: 'Disco melletti kocsma', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.342676, lng: 17.46412 },
+      { num: 'U61', name: 'Aranykalász étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329676, lng: 17.463402 },
+      { num: 'U62', name: 'Green Coffee', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.326149, lng: 17.467253 },
+      { num: 'U63', name: 'Somló gyöngye, Stubán Pince', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329163, lng: 17.462962 },
+      { num: 'U64', name: 'Antonio Restaurant', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.322971, lng: 17.475021 },
+      { num: 'U65', name: 'Hársfavirág Pizzéria Étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331384, lng: 17.472028 },
+      { num: 'U66', name: 'Fandakó Falatozó és Szendvicsbár', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.284957, lng: 17.518607 },
+      { num: 'U67', name: 'Dinnyés Büfé', category: 'pub', address: 'Vásár utca 13.', note: '', lat: 47.331115, lng: 17.459679 },
+      { num: 'U68', name: 'Ricsi cukrászda Fő téri/Szomszéd Kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330559, lng: 17.465333 },
+      { num: 'U69', name: 'Árkádia nosztalgia', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331403, lng: 17.467017 },
+      { num: 'U70', name: 'Főnix Panzió & Presszó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.327945, lng: 17.470252 },
+      { num: 'U71', name: 'Lipóti Pékség & Kávézó', category: 'cafe', address: '-', note: '', lat: 47.328876, lng: 17.467071 },
+      { num: 'U72', name: 'Hotel Villa Classica étterme', category: 'restaurant', address: '-', note: '', lat: 47.327225, lng: 17.464356 },
+      { num: 'U73', name: 'MINI PRESSZÓ', category: 'uncertain', address: 'Ady sétány 4.', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.32977, lng: 17.469957 },
+      { num: 'U74', name: 'VADÁSZTANYA VENDÉGLŐ', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328454, lng: 17.46492 },
+      { num: 'U75', name: 'Popeye Büfé Pápa', category: 'uncertain', address: 'Várkert út 4.', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.335158, lng: 17.472124 },
+      { num: 'U76', name: 'MALOMTÓ BÜFÉ', category: 'restaurant', address: '-', note: '', lat: 47.300391, lng: 17.505641 },
+      { num: 'U77', name: 'SHERRY ÉTTEREM-KÁVÉZÓ', category: 'fastfood', address: '-', note: '', lat: 47.320992, lng: 17.448531 },
+      { num: 'U78', name: 'Musztafa kebap/ Városi casino', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328832, lng: 17.457361 },
+      { num: 'U79', name: 'Kazamata', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.331981, lng: 17.463595 },
+      { num: 'U80', name: 'Vasas pálya büfé, Szalai Éva néni', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.336936, lng: 17.468095 },
+      { num: 'U81', name: 'Bakonyér presszó - Farkas Tibor', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.32568, lng: 17.485031 },
+      { num: 'U82', name: 'Pecsenyéző pár hónapig működött', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330719, lng: 17.465129 },
+      { num: 'U83', name: 'Jutka cukrászda?', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330988, lng: 17.464415 },
+      { num: 'U84', name: 'Soproni borkimérő', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330552, lng: 17.463809 },
+      { num: 'U85', name: 'Csopaki borkimérő', category: 'pub', address: '-', note: '', lat: 47.33025, lng: 17.466148 },
+      { num: 'U86', name: 'Perutz Stadion büfé', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.334304, lng: 17.472816 },
+      { num: 'U87', name: 'Varga cukrászda régi helye', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329545, lng: 17.459024 },
+      { num: 'U88', name: 'Varga cukrászda új helye', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328356, lng: 17.460601 },
+      { num: 'U89', name: 'Kellers étterem', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.323763, lng: 17.449368 },
+      { num: 'U90', name: 'Régi strand büféje', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.334184, lng: 17.462972 }
     ];
 
-    // Alkalmazás állapot
-    const STORAGE_KEY = 'papa_vendeglatok_coords_v9';
-    const DELETED_STORAGE_KEY = 'papa_vendeglatok_deleted_v4';
-    const PURGED_STORAGE_KEY = 'papa_vendeglatok_purged_v1';
-    const CATEGORY_STORAGE_KEY = 'papa_vendeglatok_categories_v4';
-    const VERIFIED_STORAGE_KEY = 'papa_vendeglatok_verified_v5';
-    const ALCOHOL_STORAGE_KEY = 'papa_vendeglatok_alcohol_v4';
-    const AFTER20_STORAGE_KEY = 'papa_vendeglatok_after20_v1';
-    const CUSTOM_VENUES_STORAGE_KEY = 'papa_vendeglatok_custom_v1';
-    const EDITS_STORAGE_KEY = 'papa_vendeglatok_edits_v1';
-    const DEFAULT_DELETED_IDS = ['B6', 'B4', 'M1', 'B2', '36', '37', '46', '13', '58', '61', '65'];
-    const DEFAULT_VERIFIED_IDS = [
-      '66', '67', '68', '69', '70', 'B7', '35', '38', '39', '40', '41', '43', '45', '47', '48', '49',
+    // Alkalmazás állapot (frissített kulcsok)
+    const STORAGE_KEY = 'papa_vendeglatok_coords_v11';
+    const DELETED_STORAGE_KEY = 'papa_vendeglatok_deleted_v6';
+    const PURGED_STORAGE_KEY = 'papa_vendeglatok_purged_v2';
+    const CATEGORY_STORAGE_KEY = 'papa_vendeglatok_categories_v6';
+    const VERIFIED_STORAGE_KEY = 'papa_vendeglatok_verified_v7';
+    const ALCOHOL_STORAGE_KEY = 'papa_vendeglatok_alcohol_v6';
+    const AFTER20_STORAGE_KEY = 'papa_vendeglatok_after20_v2';
+    const CUSTOM_VENUES_STORAGE_KEY = 'papa_vendeglatok_custom_v2';
+    const EDITS_STORAGE_KEY = 'papa_vendeglatok_edits_v2';
+
+    const DEFAULT_DELETED_IDS = ['B6', 'B2', '36', '37', '46', '58', '61', '65'];
+    const DEFAULT_PURGED_IDS = ['U42', 'M1', 'B4'];
+    const DEFAULT_VERIFIED_IDS = Array.from(new Set([
+      '66', '67', '69', '70', 'B7', '35', '38', '39', '40', '41', '43', '45', '47', '48', '49',
       'B8', '16', '17', '18', '19', '20', '21', '23', '24', '26', '27', '28', '29', '30', '32', '34',
       '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '14', 'B1', 'B3', 'B5', 'M2',
       'B9', 'M5', 'M4', 'M3', '50', '51', '52', '53', '54', '57', '59', '62', '63', '64', 'U1',
       'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12', 'U13', 'U14', 'U15',
       'U16', 'U17', 'U18', 'U19', 'U20', 'U21', 'U22', 'U23', 'U24', 'U25', 'U26', 'U27', 'U28',
-      'U29', 'U30', 'U31', 'U32', 'U33', 'U34', 'U35', 'U36'
-    ];
+      'U29', 'U30', 'U31', 'U32', 'U33', 'U34', 'U35', 'U36', 'U37', 'U38', 'U39', 'U40', 'U43',
+      'U44', 'U45', 'U46', 'U47', 'U48', 'U49', '13', 'U50', 'U51', 'U52', 'U53', 'U54', 'U55',
+      'U56', 'U57', 'U58', 'U59', 'U60', 'U61', 'U62', 'U63', 'U64', 'U65', 'U66', 'U67', 'U68',
+      'U69', 'U70', 'U71', 'U72', 'U73', 'U74', '68', 'U75', 'U76', 'U77', 'U78', 'U41', 'U79',
+      'U80', 'U81', 'U82', 'U83', 'U84', 'U85', 'U86', 'U87', 'U88', 'U89', 'U90'
+    ]));
     const DEFAULT_ALCOHOL_IDS = [
       '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14',
       '16', '17', '18', '19', '20', '21', '23', '24', '26', '27', '28', '29', '30', '32', '34',
-      'B1', 'B3', 'B5', 'M2', 'M3', 'M5', '66', '68', '69', '70', 'B8', 'U30', 'U31', 'U36'
+      'B1', 'B3', 'B5', 'M2', 'M3', 'M5', '66', '68', '69', '70', 'B8',
+      'U30', 'U31', 'U36', 'U67', 'U72', 'U76', 'U85'
     ];
+    const DEFAULT_AFTER20_IDS = [];
+
     const DEFAULT_COORDS = VENUES.reduce((acc, v) => {
       acc[v.num] = { lat: v.lat, lng: v.lng };
       return acc;
@@ -972,10 +763,10 @@
     }, {});
 
     let deletedIds = new Set(DEFAULT_DELETED_IDS);
-    let purgedIds = new Set();
+    let purgedIds = new Set(DEFAULT_PURGED_IDS);
     let verifiedIds = new Set(DEFAULT_VERIFIED_IDS);
     let alcoholIds = new Set(DEFAULT_ALCOHOL_IDS);
-    let after20Ids = new Set();
+    let after20Ids = new Set(DEFAULT_AFTER20_IDS);
     let customVenues = [];
     let verifiedFilter = 'all';
     let alcoholFilter = 'all';
@@ -999,11 +790,7 @@
       const text = document.getElementById('map-status-text');
       text.textContent = message;
       banner.classList.remove('hidden', 'border-amber-300', 'text-amber-900', 'border-red-300', 'text-red-900');
-      if (isError) {
-        banner.classList.add('border-red-300', 'text-red-900');
-      } else {
-        banner.classList.add('border-amber-300', 'text-amber-900');
-      }
+      banner.classList.add(isError ? 'border-red-300' : 'border-amber-300', isError ? 'text-red-900' : 'text-amber-900');
     }
 
     function hideStatusBanner() {
@@ -1091,7 +878,6 @@
       if (!venue || !CATEGORIES[newCategoryId] || venue.category === newCategoryId) return;
       venue.category = newCategoryId;
       saveVenueCategory(num, newCategoryId);
-      // Ha az új kategória épp ki volt kapcsolva, kapcsoljuk be, hogy a hely látható maradjon
       activeCategories.add(newCategoryId);
       renderCategoryFilters();
       updateView();
@@ -1108,7 +894,6 @@
         const parsed = JSON.parse(raw);
         deletedIds = new Set(Array.isArray(parsed) ? parsed : DEFAULT_DELETED_IDS);
       } catch (err) {
-        console.warn('Nem sikerült beolvasni a törölt helyeket:', err);
         deletedIds = new Set(DEFAULT_DELETED_IDS);
       }
     }
@@ -1116,32 +901,27 @@
     function saveDeletedIds() {
       try {
         localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(Array.from(deletedIds)));
-      } catch (err) {
-        console.warn('Nem sikerült menteni a törölt helyeket:', err);
-      }
+      } catch (err) {}
     }
 
     function loadPurgedIds() {
       try {
         const raw = localStorage.getItem(PURGED_STORAGE_KEY);
         if (!raw) {
-          purgedIds = new Set();
+          purgedIds = new Set(DEFAULT_PURGED_IDS);
           return;
         }
         const parsed = JSON.parse(raw);
-        purgedIds = new Set(Array.isArray(parsed) ? parsed : []);
+        purgedIds = new Set(Array.isArray(parsed) ? parsed : DEFAULT_PURGED_IDS);
       } catch (err) {
-        console.warn('Nem sikerült beolvasni a véglegesen törölt helyeket:', err);
-        purgedIds = new Set();
+        purgedIds = new Set(DEFAULT_PURGED_IDS);
       }
     }
 
     function savePurgedIds() {
       try {
         localStorage.setItem(PURGED_STORAGE_KEY, JSON.stringify(Array.from(purgedIds)));
-      } catch (err) {
-        console.warn('Nem sikerült menteni a véglegesen törölt helyeket:', err);
-      }
+      } catch (err) {}
     }
 
     function permanentlyDeleteVenue(num) {
@@ -1150,6 +930,7 @@
       purgedIds.add(num);
       verifiedIds.delete(num);
       alcoholIds.delete(num);
+      after20Ids.delete(num);
 
       const customIdx = customVenues.findIndex(v => v.num === num);
       if (customIdx !== -1) {
@@ -1161,24 +942,20 @@
       savePurgedIds();
       saveVerifiedIds();
       saveAlcoholIds();
+      saveAfter20Ids();
 
       updateDeletedBadge();
       updateVerifiedBadge();
       updateAlcoholBadge();
+      updateAfter20Badge();
       renderCategoryFilters();
       renderDeletedVenuesList();
       updateView();
-      if (venue) {
-        showToast(`Véglegesen törölve: ${venue.name}`);
-      }
+      if (venue) showToast(`Véglegesen törölve: ${venue.name}`);
     }
 
     function saveVerifiedIds() {
-      try {
-        localStorage.setItem(VERIFIED_STORAGE_KEY, JSON.stringify(Array.from(verifiedIds)));
-      } catch (err) {
-        console.warn('Nem sikerült menteni a rögzített helyeket:', err);
-      }
+      try { localStorage.setItem(VERIFIED_STORAGE_KEY, JSON.stringify(Array.from(verifiedIds))); } catch (err) {}
     }
 
     function loadVerifiedIds() {
@@ -1191,7 +968,6 @@
         const parsed = JSON.parse(raw);
         verifiedIds = new Set(Array.isArray(parsed) ? parsed : DEFAULT_VERIFIED_IDS);
       } catch (err) {
-        console.warn('Nem sikerült beolvasni a rögzített helyeket:', err);
         verifiedIds = new Set(DEFAULT_VERIFIED_IDS);
       }
     }
@@ -1210,17 +986,12 @@
         const parsed = JSON.parse(raw);
         alcoholIds = new Set(Array.isArray(parsed) ? parsed : getDefaultAlcoholIds());
       } catch (err) {
-        console.warn('Nem sikerült beolvasni az alkohol státuszokat:', err);
         alcoholIds = new Set(getDefaultAlcoholIds());
       }
     }
 
     function saveAlcoholIds() {
-      try {
-        localStorage.setItem(ALCOHOL_STORAGE_KEY, JSON.stringify(Array.from(alcoholIds)));
-      } catch (err) {
-        console.warn('Nem sikerült menteni az alkohol státuszokat:', err);
-      }
+      try { localStorage.setItem(ALCOHOL_STORAGE_KEY, JSON.stringify(Array.from(alcoholIds))); } catch (err) {}
     }
 
     function toggleVenueAlcohol(num) {
@@ -1241,9 +1012,8 @@
     function updateAlcoholBadge() {
       const badge = document.getElementById('alcohol-count-badge');
       if (!badge) return;
-      const activeVenues = VENUES.filter(v => !deletedIds.has(v.num));
-      const alcoholActiveCount = activeVenues.filter(v => alcoholIds.has(v.num)).length;
-      badge.textContent = `${alcoholActiveCount} hely`;
+      const activeVenues = VENUES.filter(v => !deletedIds.has(v.num) && !purgedIds.has(v.num));
+      badge.textContent = `${activeVenues.filter(v => alcoholIds.has(v.num)).length} hely`;
     }
 
     function updateAlcoholFilterButtons() {
@@ -1262,23 +1032,18 @@
       try {
         const raw = localStorage.getItem(AFTER20_STORAGE_KEY);
         if (!raw) {
-          after20Ids = new Set();
+          after20Ids = new Set(DEFAULT_AFTER20_IDS);
           return;
         }
         const parsed = JSON.parse(raw);
-        after20Ids = new Set(Array.isArray(parsed) ? parsed : []);
+        after20Ids = new Set(Array.isArray(parsed) ? parsed : DEFAULT_AFTER20_IDS);
       } catch (err) {
-        console.warn('Nem sikerült beolvasni a 20:00 utáni alkohol státuszokat:', err);
-        after20Ids = new Set();
+        after20Ids = new Set(DEFAULT_AFTER20_IDS);
       }
     }
 
     function saveAfter20Ids() {
-      try {
-        localStorage.setItem(AFTER20_STORAGE_KEY, JSON.stringify(Array.from(after20Ids)));
-      } catch (err) {
-        console.warn('Nem sikerült menteni a 20:00 utáni alkohol státuszokat:', err);
-      }
+      try { localStorage.setItem(AFTER20_STORAGE_KEY, JSON.stringify(Array.from(after20Ids))); } catch (err) {}
     }
 
     function toggleVenueAfter20(num) {
@@ -1300,8 +1065,7 @@
       const badge = document.getElementById('after20-count-badge');
       if (!badge) return;
       const activeVenues = VENUES.filter(v => !deletedIds.has(v.num) && !purgedIds.has(v.num));
-      const count = activeVenues.filter(v => after20Ids.has(v.num)).length;
-      badge.textContent = `${count} hely`;
+      badge.textContent = `${activeVenues.filter(v => after20Ids.has(v.num)).length} hely`;
     }
 
     function updateAfter20FilterButtons() {
@@ -1319,15 +1083,9 @@
     function loadCustomVenues() {
       try {
         const raw = localStorage.getItem(CUSTOM_VENUES_STORAGE_KEY);
-        if (!raw) {
-          customVenues = [];
-          return;
-        }
+        if (!raw) return;
         const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) {
-          customVenues = [];
-          return;
-        }
+        if (!Array.isArray(parsed)) return;
         customVenues = parsed;
         customVenues.forEach(cv => {
           if (!VENUES.some(v => v.num === cv.num)) {
@@ -1336,18 +1094,11 @@
             DEFAULT_CATEGORIES[cv.num] = cv.category;
           }
         });
-      } catch (err) {
-        console.warn('Nem sikerült beolvasni a saját helyeket:', err);
-        customVenues = [];
-      }
+      } catch (err) {}
     }
 
     function saveCustomVenues() {
-      try {
-        localStorage.setItem(CUSTOM_VENUES_STORAGE_KEY, JSON.stringify(customVenues));
-      } catch (err) {
-        console.warn('Nem sikerült menteni a saját helyeket:', err);
-      }
+      try { localStorage.setItem(CUSTOM_VENUES_STORAGE_KEY, JSON.stringify(customVenues)); } catch (err) {}
     }
 
     function loadSavedEdits() {
@@ -1365,31 +1116,21 @@
             if (edit.category && CATEGORIES[edit.category]) v.category = edit.category;
           }
         });
-      } catch (err) {
-        console.warn('Nem sikerült beolvasni a mentett módosításokat:', err);
-      }
+      } catch (err) {}
     }
 
     function saveVenueEdit(venue) {
       try {
         const raw = localStorage.getItem(EDITS_STORAGE_KEY);
         const saved = raw ? JSON.parse(raw) : {};
-        saved[venue.num] = {
-          name: venue.name,
-          address: venue.address,
-          note: venue.note || '',
-          category: venue.category
-        };
+        saved[venue.num] = { name: venue.name, address: venue.address, note: venue.note || '', category: venue.category };
         localStorage.setItem(EDITS_STORAGE_KEY, JSON.stringify(saved));
-      } catch (err) {
-        console.warn('Nem sikerült menteni a hely módosításait:', err);
-      }
+      } catch (err) {}
     }
 
     function openEditVenueModal(num) {
       const venue = VENUES.find(v => v.num === num);
       if (!venue) return;
-
       const catSelect = document.getElementById('edit-venue-category');
       if (catSelect && catSelect.options.length === 0) {
         Object.values(CATEGORIES).forEach(cat => {
@@ -1399,18 +1140,14 @@
           catSelect.appendChild(opt);
         });
       }
-
       document.getElementById('edit-venue-num').value = venue.num;
       document.getElementById('edit-venue-subtitle').textContent = `Azonosító: ${venue.num}`;
       document.getElementById('edit-venue-name').value = venue.name;
       document.getElementById('edit-venue-address').value = venue.address;
       document.getElementById('edit-venue-category').value = venue.category;
       document.getElementById('edit-venue-note').value = venue.note || '';
-
       document.getElementById('edit-venue-modal').classList.remove('hidden');
-      setTimeout(() => {
-        document.getElementById('edit-venue-name').focus();
-      }, 50);
+      setTimeout(() => document.getElementById('edit-venue-name').focus(), 50);
     }
 
     function closeEditVenueModal() {
@@ -1422,28 +1159,22 @@
       const num = document.getElementById('edit-venue-num').value;
       const venue = VENUES.find(v => v.num === num);
       if (!venue) return;
-
       const name = document.getElementById('edit-venue-name').value.trim();
       const address = document.getElementById('edit-venue-address').value.trim();
       const category = document.getElementById('edit-venue-category').value;
       const note = document.getElementById('edit-venue-note').value.trim();
-
       if (!name || !address || !CATEGORIES[category]) return;
-
       venue.name = name;
       venue.address = address;
       venue.category = category;
       venue.note = note;
-
       saveVenueEdit(venue);
       saveVenueCategory(venue.num, category);
-
       const customIdx = customVenues.findIndex(v => v.num === num);
       if (customIdx !== -1) {
         customVenues[customIdx] = { ...customVenues[customIdx], name, address, category, note };
         saveCustomVenues();
       }
-
       activeCategories.add(category);
       closeEditVenueModal();
       renderCategoryFilters();
@@ -1463,9 +1194,7 @@
       }
       document.getElementById('add-venue-form').reset();
       document.getElementById('add-venue-modal').classList.remove('hidden');
-      setTimeout(() => {
-        document.getElementById('add-venue-name').focus();
-      }, 50);
+      setTimeout(() => document.getElementById('add-venue-name').focus(), 50);
     }
 
     function closeAddVenueModal() {
@@ -1491,14 +1220,9 @@
       const rawCategory = document.getElementById('add-venue-category').value;
       const rawNote = document.getElementById('add-venue-note').value.trim();
       const isClosed = document.getElementById('add-venue-closed').checked;
-
       if (!name || !address || !CATEGORIES[rawCategory]) return;
-
       const category = isClosed ? 'uncertain' : rawCategory;
-      const note = isClosed
-        ? (rawNote ? `Megszűnt / bezárt – ${rawNote}` : 'Megszűnt / bezárt helyként rögzítve')
-        : rawNote;
-
+      const note = isClosed ? (rawNote ? `Megszűnt / bezárt – ${rawNote}` : 'Megszűnt / bezárt helyként rögzítve') : rawNote;
       const center = map ? map.getCenter() : { lat: 47.330, lng: 17.468 };
       const newVenue = {
         num: getNextCustomVenueNum(),
@@ -1509,13 +1233,11 @@
         lat: Number(center.lat.toFixed(6)),
         lng: Number(center.lng.toFixed(6))
       };
-
       customVenues.push(newVenue);
       VENUES.push(newVenue);
       DEFAULT_COORDS[newVenue.num] = { lat: newVenue.lat, lng: newVenue.lng };
       DEFAULT_CATEGORIES[newVenue.num] = newVenue.category;
       saveCustomVenues();
-
       activeCategories.add(newVenue.category);
       if (!isClosed && (newVenue.category === 'pub' || newVenue.category === 'restaurant')) {
         alcoholIds.add(newVenue.num);
@@ -1526,15 +1248,8 @@
       updateAlcoholBadge();
       renderCategoryFilters();
       updateView();
-
-      if (map) {
-        map.flyTo([newVenue.lat, newVenue.lng], Math.max(map.getZoom(), 16), { duration: 0.5 });
-      }
-      showToast(
-        isClosed
-          ? `Bezárt hely hozzáadva: ${newVenue.name} (${newVenue.num})`
-          : `Új hely hozzáadva: ${newVenue.name} (${newVenue.num})`
-      );
+      if (map) map.flyTo([newVenue.lat, newVenue.lng], Math.max(map.getZoom(), 16), { duration: 0.5 });
+      showToast(isClosed ? `Bezárt hely hozzáadva: ${newVenue.name} (${newVenue.num})` : `Új hely hozzáadva: ${newVenue.name} (${newVenue.num})`);
     }
 
     function toggleVenueVerified(num) {
@@ -1555,7 +1270,7 @@
     function updateVerifiedBadge() {
       const badge = document.getElementById('verified-count-badge');
       if (!badge) return;
-      const activeVenues = VENUES.filter(v => !deletedIds.has(v.num));
+      const activeVenues = VENUES.filter(v => !deletedIds.has(v.num) && !purgedIds.has(v.num));
       const verifiedActiveCount = activeVenues.filter(v => verifiedIds.has(v.num)).length;
       badge.textContent = `${verifiedActiveCount} / ${activeVenues.length} rögzítve`;
     }
@@ -1611,17 +1326,13 @@
       deletedIds.add(pendingDeleteNum);
       saveDeletedIds();
       closeDeleteModal();
-      if (map) {
-        map.closePopup();
-      }
+      if (map) map.closePopup();
       updateDeletedBadge();
       updateVerifiedBadge();
       updateAlcoholBadge();
       renderCategoryFilters();
       updateView();
-      if (venue) {
-        showToast(`Törölve (megszűnt): ${venue.name}`);
-      }
+      if (venue) showToast(`Törölve (megszűnt): ${venue.name}`);
     }
 
     function restoreDeletedVenue(num) {
@@ -1634,9 +1345,7 @@
       renderCategoryFilters();
       renderDeletedVenuesList();
       updateView();
-      if (venue) {
-        showToast(`Visszaállítva: ${venue.name}`);
-      }
+      if (venue) showToast(`Visszaállítva: ${venue.name}`);
     }
 
     function restoreAllDeletedVenues() {
@@ -1657,21 +1366,12 @@
       const listEl = document.getElementById('deleted-venues-list');
       const restoreAllBtn = document.getElementById('restore-all-deleted-btn');
       if (!listEl) return;
-
       const deletedVenues = VENUES.filter(v => deletedIds.has(v.num) && !purgedIds.has(v.num));
-      if (restoreAllBtn) {
-        restoreAllBtn.disabled = deletedVenues.length === 0;
-      }
-
+      if (restoreAllBtn) restoreAllBtn.disabled = deletedVenues.length === 0;
       if (deletedVenues.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-6 px-3 text-slate-400 text-xs">
-            Nincs törölt hely.
-          </div>
-        `;
+        listEl.innerHTML = '<div class="text-center py-6 px-3 text-slate-400 text-xs">Nincs törölt hely.</div>';
         return;
       }
-
       listEl.innerHTML = '';
       deletedVenues.forEach(venue => {
         const cat = CATEGORIES[venue.category];
@@ -1697,8 +1397,6 @@
 
         const permDeleteBtn = document.createElement('button');
         permDeleteBtn.type = 'button';
-        permDeleteBtn.title = 'Végleges törlés a listából';
-        permDeleteBtn.setAttribute('aria-label', `${venue.name} végleges törlése`);
         permDeleteBtn.className = 'px-2 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold transition';
         permDeleteBtn.textContent = 'Végleges törlés';
         permDeleteBtn.addEventListener('click', () => permanentlyDeleteVenue(venue.num));
@@ -1716,7 +1414,6 @@
       const label = document.getElementById('edit-mode-label');
       const banner = document.getElementById('edit-mode-banner');
       const mapEl = document.getElementById('map');
-
       btn.setAttribute('aria-pressed', String(isEditMode));
       if (isEditMode) {
         btn.classList.remove('bg-slate-800', 'hover:bg-slate-700', 'border-slate-600');
@@ -1733,25 +1430,14 @@
         mapEl.classList.remove('edit-mode-active');
         showToast('Szerkesztési mód kikapcsolva.');
       }
-
       updateView();
     }
 
     function exportCoordinatesJson() {
       let saved = {};
       let savedCategories = {};
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) saved = JSON.parse(raw);
-      } catch (e) {
-        saved = {};
-      }
-      try {
-        const rawCat = localStorage.getItem(CATEGORY_STORAGE_KEY);
-        if (rawCat) savedCategories = JSON.parse(rawCat);
-      } catch (e) {
-        savedCategories = {};
-      }
+      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saved = JSON.parse(raw); } catch (e) {}
+      try { const rawCat = localStorage.getItem(CATEGORY_STORAGE_KEY); if (rawCat) savedCategories = JSON.parse(rawCat); } catch (e) {}
       const activeVenues = VENUES.filter(v => !deletedIds.has(v.num) && !purgedIds.has(v.num));
       const payload = {
         exportedAt: new Date().toISOString(),
@@ -1760,7 +1446,7 @@
         modifiedCategoryCount: Object.keys(savedCategories).length,
         modifiedCategories: savedCategories,
         customCount: customVenues.length,
-        customVenues: customVenues,
+        customVenues,
         verifiedCount: verifiedIds.size,
         verifiedIds: Array.from(verifiedIds),
         alcoholCount: alcoholIds.size,
@@ -1783,10 +1469,7 @@
           lng: Number(v.lng.toFixed(6))
         }))
       };
-
       const jsonStr = JSON.stringify(payload, null, 2);
-
-      // Másolás vágólapra (document.execCommand iFrame-kompatibilis módon)
       try {
         const tempArea = document.createElement('textarea');
         tempArea.value = jsonStr;
@@ -1796,11 +1479,7 @@
         tempArea.select();
         document.execCommand('copy');
         document.body.removeChild(tempArea);
-      } catch (err) {
-        console.warn('Vágólapra másolás sikertelen:', err);
-      }
-
-      // .json fájl letöltése
+      } catch (err) {}
       try {
         const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -1811,10 +1490,7 @@
         a.click();
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
-      } catch (err) {
-        console.warn('Fájlletöltés sikertelen:', err);
-      }
-
+      } catch (err) {}
       showToast(`Exportálva (${payload.modifiedCount} pozíció, ${payload.modifiedCategoryCount} kategória) – vágólapra másolva!`);
     }
 
@@ -1835,26 +1511,20 @@
         localStorage.removeItem(VERIFIED_STORAGE_KEY);
         localStorage.removeItem(ALCOHOL_STORAGE_KEY);
         localStorage.removeItem(AFTER20_STORAGE_KEY);
-      } catch (err) {
-        console.warn('localStorage törlési hiba:', err);
-      }
+        localStorage.removeItem(EDITS_STORAGE_KEY);
+      } catch (err) {}
       deletedIds = new Set(DEFAULT_DELETED_IDS);
-      purgedIds = new Set();
+      purgedIds = new Set(DEFAULT_PURGED_IDS);
       verifiedIds = new Set(DEFAULT_VERIFIED_IDS);
       alcoholIds = new Set(getDefaultAlcoholIds());
-      after20Ids = new Set();
+      after20Ids = new Set(DEFAULT_AFTER20_IDS);
       verifiedFilter = 'all';
       alcoholFilter = 'all';
       after20Filter = 'all';
       VENUES.forEach(v => {
         const def = DEFAULT_COORDS[v.num];
-        if (def) {
-          v.lat = def.lat;
-          v.lng = def.lng;
-        }
-        if (DEFAULT_CATEGORIES[v.num]) {
-          v.category = DEFAULT_CATEGORIES[v.num];
-        }
+        if (def) { v.lat = def.lat; v.lng = def.lng; }
+        if (DEFAULT_CATEGORIES[v.num]) v.category = DEFAULT_CATEGORIES[v.num];
       });
       closeRestoreModal();
       updateDeletedBadge();
@@ -1871,8 +1541,7 @@
     }
 
     function getGoogleMapsUrl(venue) {
-      const query = encodeURIComponent(`Pápa, ${venue.name}, ${venue.address}`);
-      return `https://www.google.com/maps/search/?api=1&query=${query}`;
+      return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Pápa, ${venue.name}, ${venue.address}`)}`;
     }
 
     function createMarkerIcon(venue) {
@@ -1896,9 +1565,7 @@
       const isVerified = verifiedIds.has(venue.num);
       const servesAlcohol = alcoholIds.has(venue.num);
       const isAfter20 = after20Ids.has(venue.num);
-      const noteHtml = venue.note
-        ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 leading-snug"><strong>Megjegyzés:</strong> ${venue.note}</p>`
-        : '';
+      const noteHtml = venue.note ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 leading-snug"><strong>Megjegyzés:</strong> ${venue.note}</p>` : '';
       const categoryOptionsHtml = Object.values(CATEGORIES)
         .map(c => `<option value="${c.id}" ${c.id === venue.category ? 'selected' : ''}>${c.shortLabel}</option>`)
         .join('');
@@ -1918,78 +1585,17 @@
           ${noteHtml}
           <div class="mt-2.5 pt-2 border-t border-slate-100">
             <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Kategória módosítása</label>
-            <select
-              data-category-num="${venue.num}"
-              class="popup-category-select w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
-            >
+            <select data-category-num="${venue.num}" class="popup-category-select w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
               ${categoryOptionsHtml}
             </select>
           </div>
           <div class="mt-3 flex flex-col gap-1.5">
-            <button
-              type="button"
-              data-edit-num="${venue.num}"
-              class="popup-edit-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-semibold transition"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-              </svg>
-              Adatok szerkesztése
-            </button>
-            <button
-              type="button"
-              data-alcohol-num="${venue.num}"
-              class="popup-alcohol-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
-                servesAlcohol
-                  ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-500'
-                  : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'
-              }"
-            >
-              ${servesAlcohol ? '🍺 Van alkohol (kikapcsolás)' : '🍺 Alkoholfogyasztás bejelölése'}
-            </button>
-            <button
-              type="button"
-              data-after20-num="${venue.num}"
-              class="popup-after20-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
-                isAfter20
-                  ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-600'
-                  : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-300'
-              }"
-            >
-              ${isAfter20 ? '🌙 22:00 után van (kikapcsolás)' : '🌙 Alkohol 22:00 után (bejelölés)'}
-            </button>
-            <button
-              type="button"
-              data-verify-num="${venue.num}"
-              class="popup-verify-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${
-                isVerified
-                  ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-600'
-                  : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'
-              }"
-            >
-              ${isVerified ? '✓ Rögzítve (feloldás)' : '✓ Jó helyen van (rögzítés)'}
-            </button>
-            <a
-              href="${url}"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold transition no-underline"
-            >
-              Keresés Google Térképen
-              <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M14 5l7 7m0 0l-7 7m7-7H3" />
-              </svg>
-            </a>
-            <button
-              type="button"
-              data-delete-num="${venue.num}"
-              class="popup-delete-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-semibold transition"
-            >
-              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" />
-              </svg>
-              Törlés (megszűnt)
-            </button>
+            <button type="button" data-edit-num="${venue.num}" class="popup-edit-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-semibold transition">Adatok szerkesztése</button>
+            <button type="button" data-alcohol-num="${venue.num}" class="popup-alcohol-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${servesAlcohol ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-500' : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'}">${servesAlcohol ? '🍺 Van alkohol (kikapcsolás)' : '🍺 Alkoholfogyasztás bejelölése'}</button>
+            <button type="button" data-after20-num="${venue.num}" class="popup-after20-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${isAfter20 ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-600' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-300'}">${isAfter20 ? '🌙 22:00 után van (kikapcsolás)' : '🌙 Alkohol 22:00 után (bejelölés)'}</button>
+            <button type="button" data-verify-num="${venue.num}" class="popup-verify-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${isVerified ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'}">${isVerified ? '✓ Rögzítve (feloldás)' : '✓ Jó helyen van (rögzítés)'}</button>
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold transition no-underline">Keresés Google Térképen</a>
+            <button type="button" data-delete-num="${venue.num}" class="popup-delete-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-semibold transition">Törlés (megszűnt)</button>
           </div>
         </div>
       `;
@@ -2007,43 +1613,24 @@
         if (after20Filter === 'yes' && !after20Ids.has(v.num)) return false;
         if (after20Filter === 'no' && after20Ids.has(v.num)) return false;
         if (!q) return true;
-        return (
-          v.name.toLowerCase().includes(q) ||
-          v.address.toLowerCase().includes(q) ||
-          v.num.toLowerCase().includes(q) ||
-          (v.note && v.note.toLowerCase().includes(q))
-        );
+        return v.name.toLowerCase().includes(q) || v.address.toLowerCase().includes(q) || v.num.toLowerCase().includes(q) || (v.note && v.note.toLowerCase().includes(q));
       });
     }
 
     function renderCategoryFilters() {
       const container = document.getElementById('category-filters');
       container.innerHTML = '';
-
       Object.values(CATEGORIES).forEach(cat => {
-        const count = VENUES.filter(v => v.category === cat.id && !deletedIds.has(v.num)).length;
+        const count = VENUES.filter(v => v.category === cat.id && !deletedIds.has(v.num) && !purgedIds.has(v.num)).length;
         const isActive = activeCategories.has(cat.id);
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${
-          isActive
-            ? 'text-white border-transparent shadow-sm'
-            : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'
-        }`;
-        if (isActive) {
-          btn.style.backgroundColor = cat.color;
-        }
-        btn.innerHTML = `
-          <span class="w-2 h-2 rounded-full ${isActive ? 'bg-white/90' : ''}" style="${!isActive ? `background-color: ${cat.color};` : ''}"></span>
-          <span>${cat.shortLabel}</span>
-          <span class="opacity-85 font-bold">(${count})</span>
-        `;
+        btn.className = `inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-medium border transition ${isActive ? 'text-white border-transparent shadow-sm' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-100'}`;
+        if (isActive) btn.style.backgroundColor = cat.color;
+        btn.innerHTML = `<span class="w-2 h-2 rounded-full ${isActive ? 'bg-white/90' : ''}" style="${!isActive ? `background-color: ${cat.color};` : ''}"></span><span>${cat.shortLabel}</span><span class="opacity-85 font-bold">(${count})</span>`;
         btn.addEventListener('click', () => {
-          if (activeCategories.has(cat.id)) {
-            activeCategories.delete(cat.id);
-          } else {
-            activeCategories.add(cat.id);
-          }
+          if (activeCategories.has(cat.id)) activeCategories.delete(cat.id);
+          else activeCategories.add(cat.id);
           renderCategoryFilters();
           updateView();
         });
@@ -2055,19 +1642,13 @@
       if (!markersLayer) return;
       const filtered = getFilteredVenues();
       markersLayer.clearLayers();
-
       const listEl = document.getElementById('venue-list');
       listEl.innerHTML = '';
       document.getElementById('visible-count-badge').textContent = `${filtered.length} hely`;
       document.getElementById('header-count-badge').textContent = `${filtered.length} hely`;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="text-center py-8 px-4 text-slate-400">
-            <p class="text-sm font-semibold text-slate-600">Nincs találat</p>
-            <p class="text-xs mt-1">Próbálj más keresőszót vagy töröld a szűrőket.</p>
-          </div>
-        `;
+        listEl.innerHTML = '<div class="text-center py-8 px-4 text-slate-400"><p class="text-sm font-semibold text-slate-600">Nincs találat</p><p class="text-xs mt-1">Próbálj más keresőszót vagy töröld a szűrőket.</p></div>';
         return;
       }
 
@@ -2094,32 +1675,12 @@
         marker.on('popupopen', (e) => {
           const popupEl = e.popup.getElement();
           if (!popupEl) return;
-          const editBtn = popupEl.querySelector('.popup-edit-btn');
-          if (editBtn) {
-            editBtn.addEventListener('click', () => openEditVenueModal(venue.num));
-          }
-          const alcoholBtn = popupEl.querySelector('.popup-alcohol-btn');
-          if (alcoholBtn) {
-            alcoholBtn.addEventListener('click', () => toggleVenueAlcohol(venue.num));
-          }
-          const after20Btn = popupEl.querySelector('.popup-after20-btn');
-          if (after20Btn) {
-            after20Btn.addEventListener('click', () => toggleVenueAfter20(venue.num));
-          }
-          const verifyBtn = popupEl.querySelector('.popup-verify-btn');
-          if (verifyBtn) {
-            verifyBtn.addEventListener('click', () => toggleVenueVerified(venue.num));
-          }
-          const delBtn = popupEl.querySelector('.popup-delete-btn');
-          if (delBtn) {
-            delBtn.addEventListener('click', () => openDeleteModal(venue.num));
-          }
-          const catSelect = popupEl.querySelector('.popup-category-select');
-          if (catSelect) {
-            catSelect.addEventListener('change', (ev) => {
-              changeVenueCategory(venue.num, ev.target.value);
-            });
-          }
+          popupEl.querySelector('.popup-edit-btn')?.addEventListener('click', () => openEditVenueModal(venue.num));
+          popupEl.querySelector('.popup-alcohol-btn')?.addEventListener('click', () => toggleVenueAlcohol(venue.num));
+          popupEl.querySelector('.popup-after20-btn')?.addEventListener('click', () => toggleVenueAfter20(venue.num));
+          popupEl.querySelector('.popup-verify-btn')?.addEventListener('click', () => toggleVenueVerified(venue.num));
+          popupEl.querySelector('.popup-delete-btn')?.addEventListener('click', () => openDeleteModal(venue.num));
+          popupEl.querySelector('.popup-category-select')?.addEventListener('change', (ev) => changeVenueCategory(venue.num, ev.target.value));
         });
 
         marker.addTo(markersLayer);
@@ -2130,102 +1691,42 @@
         const itemBtn = document.createElement('button');
         itemBtn.type = 'button';
         itemBtn.className = 'flex-1 text-left flex items-start gap-2.5 min-w-0';
-        itemBtn.innerHTML = `
-          <span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="background-color: ${cat.color};">${venue.num}</span>
-          <div class="min-w-0 flex-1">
-            <div class="text-xs font-bold text-slate-900 truncate group-hover:text-blue-700">${venue.name}</div>
-            <div class="text-[11px] text-slate-500 truncate mt-0.5">${venue.address}</div>
-            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
-              <span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${cat.shortLabel}</span>
-            </div>
-          </div>
-        `;
+        itemBtn.innerHTML = `<span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="background-color: ${cat.color};">${venue.num}</span><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-900 truncate group-hover:text-blue-700">${venue.name}</div><div class="text-[11px] text-slate-500 truncate mt-0.5">${venue.address}</div><div class="mt-1 flex items-center gap-1.5 flex-wrap"><span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${cat.shortLabel}</span></div></div>`;
         itemBtn.addEventListener('click', () => {
           map.flyTo([venue.lat, venue.lng], Math.max(map.getZoom(), 16), { duration: 0.55 });
-          setTimeout(() => {
-            marker.openPopup();
-          }, 560);
+          setTimeout(() => marker.openPopup(), 560);
           closeMobileSidebar();
-        });
-
-        const alcoholRowBtn = document.createElement('button');
-        alcoholRowBtn.type = 'button';
-        alcoholRowBtn.title = servesAlcohol ? 'Van alkohol (kikapcsolás)' : 'Alkoholfogyasztás bejelölése';
-        alcoholRowBtn.setAttribute('aria-label', `${venue.name} alkohol státusz`);
-        alcoholRowBtn.className = `p-1.5 rounded-lg transition shrink-0 text-sm leading-none flex items-center justify-center ${
-          servesAlcohol
-            ? 'bg-amber-100 hover:bg-amber-200 ring-1 ring-amber-300'
-            : 'grayscale opacity-35 hover:opacity-100 hover:grayscale-0 hover:bg-amber-50'
-        }`;
-        alcoholRowBtn.textContent = '🍺';
-        alcoholRowBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleVenueAlcohol(venue.num);
-        });
-
-        const after20RowBtn = document.createElement('button');
-        after20RowBtn.type = 'button';
-        after20RowBtn.title = isAfter20 ? '22:00 után is van alkohol (kikapcsolás)' : 'Alkohol 22:00 után (bejelölés)';
-        after20RowBtn.setAttribute('aria-label', `${venue.name} 22:00 utáni alkohol státusz`);
-        after20RowBtn.className = `p-1.5 rounded-lg transition shrink-0 text-sm leading-none flex items-center justify-center ${
-          isAfter20
-            ? 'bg-indigo-100 hover:bg-indigo-200 ring-1 ring-indigo-300'
-            : 'grayscale opacity-35 hover:opacity-100 hover:grayscale-0 hover:bg-indigo-50'
-        }`;
-        after20RowBtn.textContent = '🌙';
-        after20RowBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleVenueAfter20(venue.num);
-        });
-
-        const verifyRowBtn = document.createElement('button');
-        verifyRowBtn.type = 'button';
-        verifyRowBtn.title = isVerified ? 'Rögzítve (feloldás)' : 'Jó helyen van (rögzítés)';
-        verifyRowBtn.setAttribute('aria-label', `${venue.name} rögzítése`);
-        verifyRowBtn.className = `p-1.5 rounded-lg transition shrink-0 ${
-          isVerified
-            ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100'
-            : 'text-slate-300 hover:text-emerald-600 hover:bg-emerald-50'
-        }`;
-        verifyRowBtn.innerHTML = `
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
-          </svg>
-        `;
-        verifyRowBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          toggleVenueVerified(venue.num);
-        });
-
-        const trashBtn = document.createElement('button');
-        trashBtn.type = 'button';
-        trashBtn.title = 'Törlés (megszűnt)';
-        trashBtn.setAttribute('aria-label', `${venue.name} törlése`);
-        trashBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0';
-        trashBtn.innerHTML = `
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" />
-          </svg>
-        `;
-        trashBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openDeleteModal(venue.num);
         });
 
         const editRowBtn = document.createElement('button');
         editRowBtn.type = 'button';
-        editRowBtn.title = 'Adatok szerkesztése';
-        editRowBtn.setAttribute('aria-label', `${venue.name} szerkesztése`);
         editRowBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition shrink-0';
-        editRowBtn.innerHTML = `
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-          </svg>
-        `;
-        editRowBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          openEditVenueModal(venue.num);
-        });
+        editRowBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>';
+        editRowBtn.addEventListener('click', (e) => { e.stopPropagation(); openEditVenueModal(venue.num); });
+
+        const alcoholRowBtn = document.createElement('button');
+        alcoholRowBtn.type = 'button';
+        alcoholRowBtn.className = `p-1.5 rounded-lg transition shrink-0 text-sm leading-none flex items-center justify-center ${servesAlcohol ? 'bg-amber-100 hover:bg-amber-200 ring-1 ring-amber-300' : 'grayscale opacity-35 hover:opacity-100 hover:grayscale-0 hover:bg-amber-50'}`;
+        alcoholRowBtn.textContent = '🍺';
+        alcoholRowBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleVenueAlcohol(venue.num); });
+
+        const after20RowBtn = document.createElement('button');
+        after20RowBtn.type = 'button';
+        after20RowBtn.className = `p-1.5 rounded-lg transition shrink-0 text-sm leading-none flex items-center justify-center ${isAfter20 ? 'bg-indigo-100 hover:bg-indigo-200 ring-1 ring-indigo-300' : 'grayscale opacity-35 hover:opacity-100 hover:grayscale-0 hover:bg-indigo-50'}`;
+        after20RowBtn.textContent = '🌙';
+        after20RowBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleVenueAfter20(venue.num); });
+
+        const verifyRowBtn = document.createElement('button');
+        verifyRowBtn.type = 'button';
+        verifyRowBtn.className = `p-1.5 rounded-lg transition shrink-0 ${isVerified ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100' : 'text-slate-300 hover:text-emerald-600 hover:bg-emerald-50'}`;
+        verifyRowBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
+        verifyRowBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleVenueVerified(venue.num); });
+
+        const trashBtn = document.createElement('button');
+        trashBtn.type = 'button';
+        trashBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0';
+        trashBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" /></svg>';
+        trashBtn.addEventListener('click', (e) => { e.stopPropagation(); openDeleteModal(venue.num); });
 
         row.appendChild(itemBtn);
         row.appendChild(editRowBtn);
@@ -2240,12 +1741,8 @@
     function fitAllVisible() {
       if (!map || !markersLayer) return;
       const layers = markersLayer.getLayers();
-      if (layers.length === 0) {
-        map.setView([47.329, 17.468], 14);
-        return;
-      }
-      const group = L.featureGroup(layers);
-      map.fitBounds(group.getBounds().pad(0.12), { maxZoom: 16 });
+      if (layers.length === 0) { map.setView([47.329, 17.468], 14); return; }
+      map.fitBounds(L.featureGroup(layers).getBounds().pad(0.12), { maxZoom: 16 });
     }
 
     function resetFiltersAndFit() {
@@ -2253,8 +1750,7 @@
       verifiedFilter = 'all';
       alcoholFilter = 'all';
       after20Filter = 'all';
-      const searchInput = document.getElementById('search-input');
-      searchInput.value = '';
+      document.getElementById('search-input').value = '';
       document.getElementById('clear-search-btn').classList.add('hidden');
       Object.keys(CATEGORIES).forEach(k => activeCategories.add(k));
       updateVerifiedFilterButtons();
@@ -2266,18 +1762,8 @@
       closeMobileSidebar();
     }
 
-    function safeInvalidate() {
-      if (map) {
-        map.invalidateSize(true);
-      }
-    }
-
-    function scheduleInvalidate() {
-      safeInvalidate();
-      setTimeout(safeInvalidate, 100);
-      setTimeout(safeInvalidate, 300);
-      setTimeout(safeInvalidate, 600);
-    }
+    function safeInvalidate() { if (map) map.invalidateSize(true); }
+    function scheduleInvalidate() { safeInvalidate(); setTimeout(safeInvalidate, 100); setTimeout(safeInvalidate, 300); setTimeout(safeInvalidate, 600); }
 
     function toggleMobileSidebar() {
       const sidebar = document.getElementById('sidebar');
@@ -2299,91 +1785,39 @@
 
     function initMap() {
       if (typeof L === 'undefined') {
-        showStatusBanner('A Leaflet térképkönyvtár nem töltődött be. Ellenőrizd az internetkapcsolatot.', true);
+        showStatusBanner('A Leaflet térképkönyvtár nem töltődött be.', true);
         return;
       }
-      if (map) {
-        scheduleInvalidate();
-        return;
-      }
+      if (map) { scheduleInvalidate(); return; }
 
-      map = L.map('map', {
-        center: [47.330, 17.468],
-        zoom: 14,
-        zoomControl: true
-      });
-
-      // 1. Alapértelmezett: Esri World Street Map (nincs API kulcs / nincs 'Access blocked' sandboxed iframe-ben)
-      esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 19
-      });
-
-      // 2. Esri Domborzati (automatikus tartalékréteg is)
-      esriTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 19
-      });
-
-      // 3. Esri Műhold
-      esriSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        attribution: 'Tiles &copy; Esri',
-        maxZoom: 19
-      });
-
-      // 4. OpenTopoMap
-      openTopoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        attribution: '&copy; OpenTopoMap',
-        subdomains: 'abc',
-        maxZoom: 17
-      });
+      map = L.map('map', { center: [47.330, 17.468], zoom: 14, zoomControl: true });
+      esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
+      esriTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
+      esriSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
+      openTopoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenTopoMap', subdomains: 'abc', maxZoom: 17 });
 
       showStatusBanner('Térkép betöltése...', false);
-
-      function handleTileLoad() {
-        activeTileErrors = 0;
-        hideStatusBanner();
-      }
-
-      function handlePrimaryError() {
+      const handleTileLoad = () => { activeTileErrors = 0; hideStatusBanner(); };
+      esriStreetLayer.on('tileload', handleTileLoad);
+      esriStreetLayer.on('tileerror', () => {
         activeTileErrors++;
         if (activeTileErrors >= 3 && !fallbackActivated) {
           fallbackActivated = true;
-          showStatusBanner('Az Esri Utcatérkép réteg nem válaszol – automatikus átváltás Esri Domborzati térképre...', false);
-          if (map.hasLayer(esriStreetLayer)) {
-            map.removeLayer(esriStreetLayer);
-          }
+          if (map.hasLayer(esriStreetLayer)) map.removeLayer(esriStreetLayer);
           esriTopoLayer.addTo(map);
         }
-      }
-
-      esriStreetLayer.on('tileload', handleTileLoad);
-      esriStreetLayer.on('tileerror', handlePrimaryError);
+      });
       esriTopoLayer.on('tileload', handleTileLoad);
       esriSatelliteLayer.on('tileload', handleTileLoad);
       openTopoLayer.on('tileload', handleTileLoad);
-
-      esriTopoLayer.on('tileerror', () => {
-        activeTileErrors++;
-        if (activeTileErrors >= 5) {
-          showStatusBanner('A térképcsempék jelenleg nem érhetők el. A jelölők és a bal oldali lista ettől függetlenül használhatók.', true);
-        }
-      });
-
-      // Elsődleges réteg hozzáadása
       esriStreetLayer.addTo(map);
 
-      // Magyar nyelvű rétegválasztó a jobb felső sarokban
-      L.control.layers(
-        {
-          'Esri Utcatérkép (Alapértelmezett)': esriStreetLayer,
-          'Esri Domborzati': esriTopoLayer,
-          'Esri Műhold': esriSatelliteLayer,
-          'OpenTopoMap': openTopoLayer
-        },
-        null,
-        { position: 'topright' }
-      ).addTo(map);
+      L.control.layers({
+        'Esri Utcatérkép (Alapértelmezett)': esriStreetLayer,
+        'Esri Domborzati': esriTopoLayer,
+        'Esri Műhold': esriSatelliteLayer,
+        'OpenTopoMap': openTopoLayer
+      }, null, { position: 'topright' }).addTo(map);
 
       markersLayer = L.layerGroup().addTo(map);
 
@@ -2411,51 +1845,15 @@
     document.addEventListener('DOMContentLoaded', () => {
       try {
         initMap();
-
         const searchInput = document.getElementById('search-input');
         const clearSearchBtn = document.getElementById('clear-search-btn');
-
-        searchInput.addEventListener('input', (e) => {
-          searchQuery = e.target.value;
-          clearSearchBtn.classList.toggle('hidden', !searchQuery);
-          updateView();
-        });
-
-        clearSearchBtn.addEventListener('click', () => {
-          searchQuery = '';
-          searchInput.value = '';
-          clearSearchBtn.classList.add('hidden');
-          updateView();
-          searchInput.focus();
-        });
-
+        searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; clearSearchBtn.classList.toggle('hidden', !searchQuery); updateView(); });
+        clearSearchBtn.addEventListener('click', () => { searchQuery = ''; searchInput.value = ''; clearSearchBtn.classList.add('hidden'); updateView(); searchInput.focus(); });
         document.getElementById('reset-and-fit-btn').addEventListener('click', resetFiltersAndFit);
         document.getElementById('header-fit-btn').addEventListener('click', fitAllVisible);
-
-        document.querySelectorAll('.verified-filter-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            verifiedFilter = btn.dataset.verifiedFilter;
-            updateVerifiedFilterButtons();
-            updateView();
-          });
-        });
-
-        document.querySelectorAll('.alcohol-filter-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            alcoholFilter = btn.dataset.alcoholFilter;
-            updateAlcoholFilterButtons();
-            updateView();
-          });
-        });
-
-        document.querySelectorAll('.after20-filter-btn').forEach(btn => {
-          btn.addEventListener('click', () => {
-            after20Filter = btn.dataset.after20Filter;
-            updateAfter20FilterButtons();
-            updateView();
-          });
-        });
-
+        document.querySelectorAll('.verified-filter-btn').forEach(btn => btn.addEventListener('click', () => { verifiedFilter = btn.dataset.verifiedFilter; updateVerifiedFilterButtons(); updateView(); }));
+        document.querySelectorAll('.alcohol-filter-btn').forEach(btn => btn.addEventListener('click', () => { alcoholFilter = btn.dataset.alcoholFilter; updateAlcoholFilterButtons(); updateView(); }));
+        document.querySelectorAll('.after20-filter-btn').forEach(btn => btn.addEventListener('click', () => { after20Filter = btn.dataset.after20Filter; updateAfter20FilterButtons(); updateView(); }));
         document.getElementById('edit-mode-toggle-btn').addEventListener('click', toggleEditMode);
         document.getElementById('open-add-venue-btn').addEventListener('click', openAddVenueModal);
         document.getElementById('close-add-venue-modal-btn').addEventListener('click', closeAddVenueModal);
@@ -2469,14 +1867,11 @@
         document.getElementById('close-deleted-modal-btn').addEventListener('click', closeDeletedModal);
         document.getElementById('close-deleted-modal-footer-btn').addEventListener('click', closeDeletedModal);
         document.getElementById('restore-all-deleted-btn').addEventListener('click', restoreAllDeletedVenues);
-
         document.getElementById('restore-defaults-btn').addEventListener('click', openRestoreModal);
         document.getElementById('cancel-restore-btn').addEventListener('click', closeRestoreModal);
         document.getElementById('confirm-restore-btn').addEventListener('click', restoreDefaultCoords);
-
         document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
         document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteVenue);
-
         document.getElementById('mobile-toggle-btn').addEventListener('click', toggleMobileSidebar);
         document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
         document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
@@ -2486,16 +1881,8 @@
       }
     });
 
-    window.addEventListener('load', () => {
-      if (!map) {
-        initMap();
-      }
-      scheduleInvalidate();
-    });
-
-    window.addEventListener('resize', () => {
-      safeInvalidate();
-    });
+    window.addEventListener('load', () => { if (!map) initMap(); scheduleInvalidate(); });
+    window.addEventListener('resize', () => safeInvalidate());
   </script>
 </body>
 </html>
