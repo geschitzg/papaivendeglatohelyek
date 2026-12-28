@@ -12,13 +12,12 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
 
   <style>
-    /* Explicit viewport méretezés a flexbox-összecsukódás elkerülésére */
+    /* Alap viewport elrendezés */
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
-      min-height: 100vh;
       overflow: hidden;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
       background-color: #f1f5f9;
@@ -48,35 +47,25 @@
       transition: transform 0.22s ease-in-out;
     }
 
-    /* Fix térkép konténer pontos fennmaradó viewporttal */
+    /* Fix térkép konténer */
     #map-container {
       position: fixed;
       top: 64px;
       left: 340px;
       right: 0;
       bottom: 0;
-      height: calc(100vh - 64px) !important;
-      min-height: 550px !important;
-      width: auto !important;
       z-index: 1;
       background-color: #e2e8f0;
     }
 
-    /* Maga a Leaflet térkép abszolút kitöltéssel */
     #map {
-      position: absolute;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      width: 100% !important;
-      height: 100% !important;
-      min-height: 550px !important;
-      z-index: 1;
+      width: 100%;
+      height: 100%;
+      min-height: 500px;
       background-color: #e2e8f0;
     }
 
-    /* Mobil nézet: a térkép a teljes szélességet elfoglalja, az oldalsáv összecsukható */
+    /* Mobil nézet (<768px) */
     @media (max-width: 767px) {
       #sidebar {
         width: 88vw;
@@ -89,13 +78,12 @@
       }
       #map-container {
         left: 0;
-        width: 100% !important;
+        width: 100%;
       }
     }
 
     /* Egyedi számozott kör alakú térképjelölő */
     .custom-marker-icon {
-      position: relative;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -110,64 +98,12 @@
       transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    /* Fix jó helyre rakott / ellenőrzött jelölő */
-    .custom-marker-icon.marker-verified {
-      border-color: #10b981;
-      box-shadow: 0 3px 10px rgba(16, 185, 129, 0.45);
-    }
-
-    .verified-badge-dot {
-      position: absolute;
-      top: -5px;
-      right: -5px;
-      width: 14px;
-      height: 14px;
-      border-radius: 9999px;
-      background-color: #10b981;
-      color: #ffffff;
-      border: 1.5px solid #ffffff;
-      font-size: 8px;
-      font-weight: 900;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.35);
-    }
-
     .custom-marker-icon:hover {
       transform: scale(1.18);
       box-shadow: 0 6px 14px rgba(15, 23, 42, 0.48);
-      z-index: 1000 !important;
     }
 
-    /* Szerkesztési mód: mozgatható jelölő stílusa */
-    .edit-mode-active .custom-marker-icon:not(.marker-verified) {
-      cursor: move !important;
-      cursor: grab !important;
-      outline: 2.5px dashed #f59e0b;
-      outline-offset: 2px;
-      animation: editPulse 1.8s infinite ease-in-out;
-    }
-
-    .edit-mode-active .custom-marker-icon.marker-verified {
-      cursor: pointer !important;
-    }
-
-    .edit-mode-active .custom-marker-icon:not(.marker-verified):active {
-      cursor: grabbing !important;
-    }
-
-    @keyframes editPulse {
-      0%, 100% {
-        box-shadow: 0 3px 8px rgba(15, 23, 42, 0.38), 0 0 0 0 rgba(245, 158, 11, 0.45);
-      }
-      50% {
-        box-shadow: 0 3px 10px rgba(15, 23, 42, 0.45), 0 0 0 6px rgba(245, 158, 11, 0);
-      }
-    }
-
-    /* Finomabb görgetősáv */
+    /* Finom görgetősáv */
     .custom-scroll::-webkit-scrollbar {
       width: 6px;
     }
@@ -182,7 +118,7 @@
       background: #94a3b8;
     }
 
-    /* Leaflet popup stílus */
+    /* Leaflet popup finomhangolás */
     .leaflet-popup-content-wrapper {
       border-radius: 14px;
       padding: 2px;
@@ -216,23 +152,11 @@
 
       <div class="min-w-0">
         <h1 class="text-sm sm:text-base font-bold tracking-tight truncate">Pápa – Vendéglátóhelyek interaktív térképe</h1>
-        <p class="text-[11px] text-slate-300 truncate hidden sm:block">Kocsmák, éttermek, gyorséttermek, kávézók és sportbüfék színkódolt térképe</p>
+        <p class="text-[11px] text-slate-300 truncate hidden sm:block">Kocsmák, éttermek, gyorséttermek, kávézók és sportbüfék térképe</p>
       </div>
     </div>
 
     <div class="flex items-center gap-2 shrink-0">
-      <button
-        id="edit-mode-toggle-btn"
-        type="button"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 active:scale-95 text-white text-xs font-semibold shadow transition"
-        aria-pressed="false"
-      >
-        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-        </svg>
-        <span id="edit-mode-label">Szerkesztési mód</span>
-      </button>
-
       <span id="header-count-badge" class="hidden sm:inline-flex text-xs font-semibold bg-slate-800 border border-slate-700 text-slate-200 px-2.5 py-1 rounded-full">0 hely</span>
       <button
         id="header-fit-btn"
@@ -248,7 +172,7 @@
     </div>
   </header>
 
-  <!-- Fix bal oldalsáv (340px asztali nézeten, mobilon összecsukható) -->
+  <!-- Fix bal oldalsáv -->
   <aside id="sidebar" class="custom-scroll">
     <div class="p-3.5 border-b border-slate-200 bg-slate-50 sticky top-0 z-10">
       <div class="flex items-center justify-between mb-2 md:hidden">
@@ -262,6 +186,7 @@
         </button>
       </div>
 
+      <!-- Keresőmező -->
       <div class="relative">
         <svg class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -282,6 +207,7 @@
         </button>
       </div>
 
+      <!-- Kategóriaszűrők -->
       <div class="mt-3">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Kategóriák</span>
@@ -290,18 +216,7 @@
         <div id="category-filters" class="flex flex-wrap gap-1.5"></div>
       </div>
 
-      <div class="mt-2.5 pt-2.5 border-t border-slate-200">
-        <div class="flex items-center justify-between mb-1.5">
-          <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Pozíció ellenőrzése</span>
-          <span id="verified-count-badge" class="text-[11px] font-semibold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full">0 / 0 rögzítve</span>
-        </div>
-        <div class="grid grid-cols-3 gap-1">
-          <button type="button" data-verified-filter="all" class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-slate-900 text-white border-slate-900">Mind</button>
-          <button type="button" data-verified-filter="verified" class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">✓ Fix</button>
-          <button type="button" data-verified-filter="unverified" class="verified-filter-btn py-1 px-1.5 rounded-lg text-[10px] font-semibold border transition bg-white text-slate-600 border-slate-300 hover:bg-slate-100">Még nincs</button>
-        </div>
-      </div>
-
+      <!-- Alkoholfogyasztás szűrő -->
       <div class="mt-2.5 pt-2.5 border-t border-slate-200">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Alkoholfogyasztás</span>
@@ -314,6 +229,7 @@
         </div>
       </div>
 
+      <!-- Alkohol 22:00 után szűrő -->
       <div class="mt-2.5 pt-2.5 border-t border-slate-200">
         <div class="flex items-center justify-between mb-1.5">
           <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Alkohol 22:00 után</span>
@@ -326,6 +242,7 @@
         </div>
       </div>
 
+      <!-- Szűrők törlése -->
       <button
         id="reset-and-fit-btn"
         type="button"
@@ -336,72 +253,31 @@
         </svg>
         Szűrők törlése / Összes megjelenítése
       </button>
-
-      <div class="mt-2.5 grid grid-cols-1 gap-1.5 pt-2.5 border-t border-slate-200">
-        <button id="open-add-venue-btn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 active:scale-[0.99] text-white text-[11px] font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
-          </svg>
-          Új hely hozzáadása
-        </button>
-        <button id="export-coords-btn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white text-[11px] font-semibold shadow-sm transition flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-          </svg>
-          Módosított pozíciók exportálása (JSON)
-        </button>
-        <button id="open-deleted-btn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-800 text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" />
-          </svg>
-          Törölt helyek (<span id="deleted-count-label">0</span>)
-        </button>
-        <button id="restore-defaults-btn" type="button" class="w-full py-1.5 px-3 rounded-xl bg-white hover:bg-red-50 border border-slate-300 hover:border-red-300 text-slate-700 hover:text-red-700 text-[11px] font-semibold transition flex items-center justify-center gap-1.5">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6" />
-          </svg>
-          Helyzetek és törlések visszaállítása
-        </button>
-      </div>
     </div>
 
+    <!-- Szűrt helyek listája -->
     <div id="venue-list" class="p-2.5 space-y-1.5 bg-slate-50/40"></div>
 
+    <!-- Jelmagyarázat -->
     <div class="p-3 border-t border-slate-200 bg-white text-[11px] text-slate-500">
       <div class="font-semibold text-slate-700 mb-1.5">Jelmagyarázat</div>
       <div class="grid grid-cols-2 gap-1.5">
-        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>Kocsmák & bárok</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#2563eb]"></span>Kocsmák &amp; Bárok</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#dc2626]"></span>Éttermek</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#ea580c]"></span>Gyorséttermek</div>
-        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#db2777]"></span>Kávézók & fagyi</div>
-        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Sportbüfék & egyéb</div>
-        <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#0f172a] text-white text-[9px] flex items-center justify-center font-bold leading-none">✝</span>Bezárt / megszűnt</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#db2777]"></span>Kávézók &amp; Fagyi</div>
+        <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#16a34a]"></span>Sport &amp; Egyéb</div>
+        <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#0f172a] text-white text-[9px] flex items-center justify-center font-bold leading-none">✝</span>Bezárt / Megszűnt</div>
       </div>
     </div>
   </aside>
 
+  <!-- Mobil háttér árnyékolás -->
   <div id="sidebar-backdrop" class="hidden fixed inset-0 top-[64px] bg-slate-900/40 z-[998] md:hidden backdrop-blur-[1px]"></div>
 
+  <!-- Fix térkép konténer -->
   <main id="map-container">
     <div id="map"></div>
-
-    <div
-      id="edit-mode-banner"
-      class="hidden absolute top-3 left-1/2 -translate-x-1/2 z-[650] max-w-[92%] md:max-w-lg bg-amber-500 text-slate-950 px-4 py-2 rounded-xl shadow-lg text-xs font-bold flex items-center gap-2 border border-amber-300"
-    >
-      <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11" />
-      </svg>
-      <span>Szerkesztési mód aktív: Húzd a jelölőket a pontos helyükre!</span>
-    </div>
-
-    <div
-      id="toast-notification"
-      class="hidden absolute bottom-16 left-1/2 -translate-x-1/2 z-[700] max-w-[90%] bg-slate-900/95 text-white px-4 py-2 rounded-xl shadow-xl text-xs font-semibold flex items-center gap-2 border border-slate-700 backdrop-blur-sm transition-opacity duration-200"
-    >
-      <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
-      <span id="toast-text">Mentve</span>
-    </div>
 
     <div
       id="map-status-banner"
@@ -414,154 +290,26 @@
     </div>
   </main>
 
-  <!-- Modális ablakok -->
-  <div id="confirm-restore-modal" class="hidden fixed inset-0 z-[1100] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01M10.29 3.86l-7.5 13A2 2 0 004.5 20h15a2 2 0 001.71-3.14l-7.5-13a2 2 0 00-3.42 0z" />
-          </svg>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Helyzetek és törlések visszaállítása</h3>
-          <p class="text-xs text-slate-600 mt-1 leading-relaxed">
-            Biztosan törölni szeretnéd az összes elmentett egyedi pozíciót és törlést, és visszaállítod a jelölőket a pontosított alapértelmezett listára?
-          </p>
-        </div>
-      </div>
-      <div class="mt-5 flex items-center justify-end gap-2">
-        <button id="cancel-restore-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Mégse</button>
-        <button id="confirm-restore-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-sm transition">Igen, visszaállítom</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="confirm-delete-modal" class="hidden fixed inset-0 z-[1110] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
-      <div class="flex items-start gap-3">
-        <div class="w-10 h-10 rounded-full bg-red-100 text-red-600 flex items-center justify-center shrink-0">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" />
-          </svg>
-        </div>
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Hely törlése (megszűnt)</h3>
-          <p id="confirm-delete-text" class="text-xs text-slate-600 mt-1 leading-relaxed">Biztosan törlöd (megszűntnek jelölöd) ezt a helyet?</p>
-        </div>
-      </div>
-      <div class="mt-5 flex items-center justify-end gap-2">
-        <button id="cancel-delete-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Mégse</button>
-        <button id="confirm-delete-btn" type="button" class="px-3.5 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-semibold shadow-sm transition">Törlés (megszűnt)</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="deleted-venues-modal" class="hidden fixed inset-0 z-[1105] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 border border-slate-200 max-h-[85vh] flex flex-col">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Törölt (megszűnt) helyek</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">Ezek a helyek jelenleg el vannak rejtve a térképről.</p>
-        </div>
-        <button id="close-deleted-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold" aria-label="Bezárás">✕</button>
-      </div>
-      <div id="deleted-venues-list" class="my-3 space-y-2 overflow-y-auto custom-scroll flex-1 max-h-[50vh]"></div>
-      <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-2">
-        <button id="restore-all-deleted-btn" type="button" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition disabled:opacity-40 disabled:pointer-events-none">Összes visszaállítása</button>
-        <button id="close-deleted-modal-footer-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Bezárás</button>
-      </div>
-    </div>
-  </div>
-
-  <div id="add-venue-modal" class="hidden fixed inset-0 z-[1115] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Új hely hozzáadása</h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">A térkép aktuális közepére kerül, utána áthúzható.</p>
-        </div>
-        <button id="close-add-venue-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold" aria-label="Bezárás">✕</button>
-      </div>
-      <form id="add-venue-form" class="mt-3 space-y-3">
-        <div>
-          <label for="add-venue-name" class="block text-[11px] font-semibold text-slate-700 mb-1">Név *</label>
-          <input id="add-venue-name" type="text" required placeholder="pl. Új Kávézó" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-        </div>
-        <div>
-          <label for="add-venue-address" class="block text-[11px] font-semibold text-slate-700 mb-1">Cím *</label>
-          <input id="add-venue-address" type="text" required placeholder="pl. Fő tér 1." class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-        </div>
-        <div>
-          <label for="add-venue-category" class="block text-[11px] font-semibold text-slate-700 mb-1">Kategória *</label>
-          <select id="add-venue-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></select>
-        </div>
-        <div>
-          <label for="add-venue-note" class="block text-[11px] font-semibold text-slate-700 mb-1">Megjegyzés (opcionális)</label>
-          <input id="add-venue-note" type="text" placeholder="pl. Nyitva: H–V" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-        </div>
-        <label class="flex items-start gap-2.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100 transition">
-          <input id="add-venue-closed" type="checkbox" class="mt-0.5 w-4 h-4 rounded border-slate-300 text-red-600 focus:ring-red-500" />
-          <div class="text-[11px] leading-snug">
-            <span class="font-semibold text-slate-800 block">Már bezárt / megszűnt hely</span>
-            <span class="text-slate-500">Bejelölve fekete <strong>✝ Bezárt / Megszűnt</strong> jelölővel mentődik (és elrejthető a Törölt helyek közé).</span>
-          </div>
-        </label>
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button id="cancel-add-venue-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Mégse</button>
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">Hozzáadás</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="edit-venue-modal" class="hidden fixed inset-0 z-[1120] bg-slate-900/50 backdrop-blur-[2px] flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-slate-200">
-      <div class="flex items-center justify-between pb-3 border-b border-slate-200">
-        <div>
-          <h3 class="text-sm font-bold text-slate-900">Hely szerkesztése</h3>
-          <p id="edit-venue-subtitle" class="text-[11px] text-slate-500 mt-0.5">Adatok utólagos módosítása</p>
-        </div>
-        <button id="close-edit-venue-modal-btn" type="button" class="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold" aria-label="Bezárás">✕</button>
-      </div>
-      <form id="edit-venue-form" class="mt-3 space-y-3">
-        <input id="edit-venue-num" type="hidden" />
-        <div>
-          <label for="edit-venue-name" class="block text-[11px] font-semibold text-slate-700 mb-1">Név *</label>
-          <input id="edit-venue-name" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-        </div>
-        <div>
-          <label for="edit-venue-address" class="block text-[11px] font-semibold text-slate-700 mb-1">Cím *</label>
-          <input id="edit-venue-address" type="text" required class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-        </div>
-        <div>
-          <label for="edit-venue-category" class="block text-[11px] font-semibold text-slate-700 mb-1">Kategória *</label>
-          <select id="edit-venue-category" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500"></select>
-        </div>
-        <div>
-          <label for="edit-venue-note" class="block text-[11px] font-semibold text-slate-700 mb-1">Megjegyzés (opcionális)</label>
-          <input id="edit-venue-note" type="text" placeholder="pl. Nyitva: H–V" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-300 text-slate-900 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500" />
-        </div>
-        <div class="pt-2 flex items-center justify-end gap-2">
-          <button id="cancel-edit-venue-btn" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">Mégse</button>
-          <button type="submit" class="px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">Mentés</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
   <!-- Leaflet 1.9.4 JS (integrity/crossorigin nélkül) -->
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
   <script>
     const CATEGORIES = {
-      pub: { id: 'pub', label: 'Kocsmák, sörözők, bárok, klubok', shortLabel: 'Kocsmák & Bárok', color: '#2563eb' },
-      restaurant: { id: 'restaurant', label: 'Éttermek, vendéglők, bisztrók', shortLabel: 'Éttermek', color: '#dc2626' },
-      fastfood: { id: 'fastfood', label: 'Gyorséttermek, pizzériák, büfék', shortLabel: 'Gyorséttermek', color: '#ea580c' },
-      cafe: { id: 'cafe', label: 'Kávézók, cukrászdák, fagyizók', shortLabel: 'Kávézók & Fagyi', color: '#db2777' },
-      sport: { id: 'sport', label: 'Sportlétesítményi és egyéb büfék', shortLabel: 'Sport & Egyéb', color: '#16a34a' },
-      uncertain: { id: 'uncertain', label: 'Bezárt / megszűnt helyek', shortLabel: '✝ Bezárt / Megszűnt', color: '#0f172a' }
+      pub: { id: 'pub', shortLabel: 'Kocsmák & Bárok', color: '#2563eb' },
+      restaurant: { id: 'restaurant', shortLabel: 'Éttermek', color: '#dc2626' },
+      fastfood: { id: 'fastfood', shortLabel: 'Gyorséttermek', color: '#ea580c' },
+      cafe: { id: 'cafe', shortLabel: 'Kávézók & Fagyi', color: '#db2777' },
+      sport: { id: 'sport', shortLabel: 'Sport & Egyéb', color: '#16a34a' },
+      uncertain: { id: 'uncertain', shortLabel: '✝ Bezárt / Megszűnt', color: '#0f172a' }
     };
+
+    const ALCOHOL_IDS = new Set([
+      '1','2','3','4','5','6','7','8','9','10','11','12','13','14',
+      '16','17','18','19','20','21','23','24','26','27','28','29','30','32','34',
+      'B1','B3','B5','M2','M3','M5','66','68','69','70','B8',
+      'U30','U31','U36','U67','U72','U76','U85'
+    ]);
+    const AFTER20_IDS = new Set([]);
 
     const VENUES = [
       { num: '1', name: 'A Nyolc – Nekünk Nyolc', category: 'pub', address: 'Nyolcadik u. 1.', note: '', lat: 47.333639, lng: 17.483733 },
@@ -600,7 +348,7 @@
       { num: '41', name: 'Konyhaház Fecske – Pizza Aqua', category: 'fastfood', address: 'Fecske u. 3.', note: '', lat: 47.34019, lng: 17.455859 },
       { num: '43', name: 'Lángos Tanya', category: 'fastfood', address: 'Szabadság u. 1/A', note: '', lat: 47.331177, lng: 17.469624 },
       { num: '45', name: 'Magyar Lángos', category: 'fastfood', address: 'Kossuth Lajos u. 4.', note: '', lat: 47.330003, lng: 17.466234 },
-      { num: '47', name: "McDonald's és McCafé", category: 'fastfood', address: 'Celli út 11.', note: '', lat: 47.329439, lng: 17.458767 },
+      { num: '47', name: 'McDonald\'s és McCafé', category: 'fastfood', address: 'Celli út 11.', note: '', lat: 47.329439, lng: 17.458767 },
       { num: '48', name: 'Pepó Pizza Bár', category: 'fastfood', address: 'Wesselényi u. 5/A', note: '', lat: 47.317785, lng: 17.478701 },
       { num: '49', name: 'Rózsa Pecsenyéző', category: 'fastfood', address: 'Prémium Center', note: '', lat: 47.329992, lng: 17.457603 },
       { num: '50', name: 'A Kék Fagyizó', category: 'cafe', address: 'Somlai út 65.', note: '', lat: 47.319158, lng: 17.465322 },
@@ -671,7 +419,7 @@
       { num: 'U41', name: 'Tropical Club / Trend Music Club / Illusion', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.34236, lng: 17.464099 },
       { num: 'U43', name: 'Döner King', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328941, lng: 17.468455 },
       { num: 'U44', name: 'Koko Jambo', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.328148, lng: 17.466776 },
-      { num: 'U45', name: "Kattani/ Régi Jack's Kitchen", category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329374, lng: 17.466261 },
+      { num: 'U45', name: 'Kattani/ Régi Jack\'s Kitchen', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329374, lng: 17.466261 },
       { num: 'U46', name: 'Griff kebap', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.330348, lng: 17.466808 },
       { num: 'U47', name: 'Sultan Ahmet kebap', category: 'fastfood', address: '-', note: '', lat: 47.330377, lng: 17.466776 },
       { num: 'U48', name: 'Arab kebapos', category: 'fastfood', address: '-', note: '', lat: 47.330355, lng: 17.466116 },
@@ -679,7 +427,7 @@
       { num: 'U50', name: 'Korona Coffee & Drinks', category: 'cafe', address: '-', note: '', lat: 47.327552, lng: 17.461267 },
       { num: 'U51', name: 'Grillázs Cukrászda', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.326287, lng: 17.462608 },
       { num: 'U52', name: 'Aldi lángosozó', category: 'fastfood', address: '-', note: '', lat: 47.322505, lng: 17.444991 },
-      { num: "U53", name: "Peter's kávézó", category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329996, lng: 17.457329 },
+      { num: 'U53', name: 'Peter\'s kávézó', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.329996, lng: 17.457329 },
       { num: 'U54', name: 'Konyhaház Erkel', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.325672, lng: 17.457624 },
       { num: 'U55', name: 'Elbontott söröző - faház volt', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.332279, lng: 17.466969 },
       { num: 'U56', name: 'Régi uszoda büféje', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.332999, lng: 17.469437 },
@@ -719,71 +467,15 @@
       { num: 'U90', name: 'Régi strand büféje', category: 'uncertain', address: '-', note: 'Megszűnt / bezárt helyként rögzítve', lat: 47.334184, lng: 17.462972 }
     ];
 
-    // Alkalmazás állapot (frissített kulcsok)
-    const STORAGE_KEY = 'papa_vendeglatok_coords_v11';
-    const DELETED_STORAGE_KEY = 'papa_vendeglatok_deleted_v6';
-    const PURGED_STORAGE_KEY = 'papa_vendeglatok_purged_v2';
-    const CATEGORY_STORAGE_KEY = 'papa_vendeglatok_categories_v6';
-    const VERIFIED_STORAGE_KEY = 'papa_vendeglatok_verified_v7';
-    const ALCOHOL_STORAGE_KEY = 'papa_vendeglatok_alcohol_v6';
-    const AFTER20_STORAGE_KEY = 'papa_vendeglatok_after20_v2';
-    const CUSTOM_VENUES_STORAGE_KEY = 'papa_vendeglatok_custom_v2';
-    const EDITS_STORAGE_KEY = 'papa_vendeglatok_edits_v2';
-
-    const DEFAULT_DELETED_IDS = ['B6', 'B2', '36', '37', '46', '58', '61', '65'];
-    const DEFAULT_PURGED_IDS = ['U42', 'M1', 'B4'];
-    const DEFAULT_VERIFIED_IDS = Array.from(new Set([
-      '66', '67', '69', '70', 'B7', '35', '38', '39', '40', '41', '43', '45', '47', '48', '49',
-      'B8', '16', '17', '18', '19', '20', '21', '23', '24', '26', '27', '28', '29', '30', '32', '34',
-      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '14', 'B1', 'B3', 'B5', 'M2',
-      'B9', 'M5', 'M4', 'M3', '50', '51', '52', '53', '54', '57', '59', '62', '63', '64', 'U1',
-      'U2', 'U3', 'U4', 'U5', 'U6', 'U7', 'U8', 'U9', 'U10', 'U11', 'U12', 'U13', 'U14', 'U15',
-      'U16', 'U17', 'U18', 'U19', 'U20', 'U21', 'U22', 'U23', 'U24', 'U25', 'U26', 'U27', 'U28',
-      'U29', 'U30', 'U31', 'U32', 'U33', 'U34', 'U35', 'U36', 'U37', 'U38', 'U39', 'U40', 'U43',
-      'U44', 'U45', 'U46', 'U47', 'U48', 'U49', '13', 'U50', 'U51', 'U52', 'U53', 'U54', 'U55',
-      'U56', 'U57', 'U58', 'U59', 'U60', 'U61', 'U62', 'U63', 'U64', 'U65', 'U66', 'U67', 'U68',
-      'U69', 'U70', 'U71', 'U72', 'U73', 'U74', '68', 'U75', 'U76', 'U77', 'U78', 'U41', 'U79',
-      'U80', 'U81', 'U82', 'U83', 'U84', 'U85', 'U86', 'U87', 'U88', 'U89', 'U90'
-    ]));
-    const DEFAULT_ALCOHOL_IDS = [
-      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14',
-      '16', '17', '18', '19', '20', '21', '23', '24', '26', '27', '28', '29', '30', '32', '34',
-      'B1', 'B3', 'B5', 'M2', 'M3', 'M5', '66', '68', '69', '70', 'B8',
-      'U30', 'U31', 'U36', 'U67', 'U72', 'U76', 'U85'
-    ];
-    const DEFAULT_AFTER20_IDS = [];
-
-    const DEFAULT_COORDS = VENUES.reduce((acc, v) => {
-      acc[v.num] = { lat: v.lat, lng: v.lng };
-      return acc;
-    }, {});
-    const DEFAULT_CATEGORIES = VENUES.reduce((acc, v) => {
-      acc[v.num] = v.category;
-      return acc;
-    }, {});
-
-    let deletedIds = new Set(DEFAULT_DELETED_IDS);
-    let purgedIds = new Set(DEFAULT_PURGED_IDS);
-    let verifiedIds = new Set(DEFAULT_VERIFIED_IDS);
-    let alcoholIds = new Set(DEFAULT_ALCOHOL_IDS);
-    let after20Ids = new Set(DEFAULT_AFTER20_IDS);
-    let customVenues = [];
-    let verifiedFilter = 'all';
+    // Alkalmazás állapot (csak olvasható nézet)
     let alcoholFilter = 'all';
     let after20Filter = 'all';
-    let isEditMode = false;
-    let pendingDeleteNum = null;
-    let toastTimer = null;
+    let searchQuery = '';
+    const activeCategories = new Set(Object.keys(CATEGORIES));
     let map = null;
     let markersLayer = null;
-    let esriStreetLayer = null;
-    let esriTopoLayer = null;
-    let esriSatelliteLayer = null;
-    let openTopoLayer = null;
-    let fallbackActivated = false;
     let activeTileErrors = 0;
-    const activeCategories = new Set(Object.keys(CATEGORIES));
-    let searchQuery = '';
+    let fallbackActivated = false;
 
     function showStatusBanner(message, isError = false) {
       const banner = document.getElementById('map-status-banner');
@@ -797,762 +489,17 @@
       document.getElementById('map-status-banner').classList.add('hidden');
     }
 
-    function showToast(message) {
-      const toast = document.getElementById('toast-notification');
-      const text = document.getElementById('toast-text');
-      text.textContent = message;
-      toast.classList.remove('hidden');
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.add('hidden');
-      }, 2800);
-    }
-
-    function loadSavedCoords() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return {};
-        VENUES.forEach(v => {
-          const saved = parsed[v.num];
-          if (saved && typeof saved.lat === 'number' && typeof saved.lng === 'number') {
-            v.lat = saved.lat;
-            v.lng = saved.lng;
-          }
-        });
-        return parsed;
-      } catch (err) {
-        console.warn('Nem sikerült beolvasni a mentett koordinátákat:', err);
-        return {};
-      }
-    }
-
-    function saveVenueCoord(venue) {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        const saved = raw ? JSON.parse(raw) : {};
-        saved[venue.num] = { lat: Number(venue.lat.toFixed(6)), lng: Number(venue.lng.toFixed(6)) };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
-      } catch (err) {
-        console.warn('Nem sikerült menteni a koordinátákat:', err);
-      }
-    }
-
-    function loadSavedCategories() {
-      try {
-        const raw = localStorage.getItem(CATEGORY_STORAGE_KEY);
-        if (!raw) return {};
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return {};
-        VENUES.forEach(v => {
-          const savedCat = parsed[v.num];
-          if (savedCat && CATEGORIES[savedCat]) {
-            v.category = savedCat;
-          }
-        });
-        return parsed;
-      } catch (err) {
-        console.warn('Nem sikerült beolvasni a mentett kategóriákat:', err);
-        return {};
-      }
-    }
-
-    function saveVenueCategory(num, categoryId) {
-      try {
-        const raw = localStorage.getItem(CATEGORY_STORAGE_KEY);
-        const saved = raw ? JSON.parse(raw) : {};
-        if (DEFAULT_CATEGORIES[num] === categoryId) {
-          delete saved[num];
-        } else {
-          saved[num] = categoryId;
-        }
-        localStorage.setItem(CATEGORY_STORAGE_KEY, JSON.stringify(saved));
-      } catch (err) {
-        console.warn('Nem sikerült menteni a kategóriát:', err);
-      }
-    }
-
-    function changeVenueCategory(num, newCategoryId) {
-      const venue = VENUES.find(v => v.num === num);
-      if (!venue || !CATEGORIES[newCategoryId] || venue.category === newCategoryId) return;
-      venue.category = newCategoryId;
-      saveVenueCategory(num, newCategoryId);
-      activeCategories.add(newCategoryId);
-      renderCategoryFilters();
-      updateView();
-      showToast(`Kategória frissítve: ${venue.name} → ${CATEGORIES[newCategoryId].shortLabel}`);
-    }
-
-    function loadDeletedIds() {
-      try {
-        const raw = localStorage.getItem(DELETED_STORAGE_KEY);
-        if (!raw) {
-          deletedIds = new Set(DEFAULT_DELETED_IDS);
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        deletedIds = new Set(Array.isArray(parsed) ? parsed : DEFAULT_DELETED_IDS);
-      } catch (err) {
-        deletedIds = new Set(DEFAULT_DELETED_IDS);
-      }
-    }
-
-    function saveDeletedIds() {
-      try {
-        localStorage.setItem(DELETED_STORAGE_KEY, JSON.stringify(Array.from(deletedIds)));
-      } catch (err) {}
-    }
-
-    function loadPurgedIds() {
-      try {
-        const raw = localStorage.getItem(PURGED_STORAGE_KEY);
-        if (!raw) {
-          purgedIds = new Set(DEFAULT_PURGED_IDS);
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        purgedIds = new Set(Array.isArray(parsed) ? parsed : DEFAULT_PURGED_IDS);
-      } catch (err) {
-        purgedIds = new Set(DEFAULT_PURGED_IDS);
-      }
-    }
-
-    function savePurgedIds() {
-      try {
-        localStorage.setItem(PURGED_STORAGE_KEY, JSON.stringify(Array.from(purgedIds)));
-      } catch (err) {}
-    }
-
-    function permanentlyDeleteVenue(num) {
-      const venue = VENUES.find(v => v.num === num);
-      deletedIds.delete(num);
-      purgedIds.add(num);
-      verifiedIds.delete(num);
-      alcoholIds.delete(num);
-      after20Ids.delete(num);
-
-      const customIdx = customVenues.findIndex(v => v.num === num);
-      if (customIdx !== -1) {
-        customVenues.splice(customIdx, 1);
-        saveCustomVenues();
-      }
-
-      saveDeletedIds();
-      savePurgedIds();
-      saveVerifiedIds();
-      saveAlcoholIds();
-      saveAfter20Ids();
-
-      updateDeletedBadge();
-      updateVerifiedBadge();
-      updateAlcoholBadge();
-      updateAfter20Badge();
-      renderCategoryFilters();
-      renderDeletedVenuesList();
-      updateView();
-      if (venue) showToast(`Véglegesen törölve: ${venue.name}`);
-    }
-
-    function saveVerifiedIds() {
-      try { localStorage.setItem(VERIFIED_STORAGE_KEY, JSON.stringify(Array.from(verifiedIds))); } catch (err) {}
-    }
-
-    function loadVerifiedIds() {
-      try {
-        const raw = localStorage.getItem(VERIFIED_STORAGE_KEY);
-        if (!raw) {
-          verifiedIds = new Set(DEFAULT_VERIFIED_IDS);
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        verifiedIds = new Set(Array.isArray(parsed) ? parsed : DEFAULT_VERIFIED_IDS);
-      } catch (err) {
-        verifiedIds = new Set(DEFAULT_VERIFIED_IDS);
-      }
-    }
-
-    function getDefaultAlcoholIds() {
-      return [...DEFAULT_ALCOHOL_IDS];
-    }
-
-    function loadAlcoholIds() {
-      try {
-        const raw = localStorage.getItem(ALCOHOL_STORAGE_KEY);
-        if (!raw) {
-          alcoholIds = new Set(getDefaultAlcoholIds());
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        alcoholIds = new Set(Array.isArray(parsed) ? parsed : getDefaultAlcoholIds());
-      } catch (err) {
-        alcoholIds = new Set(getDefaultAlcoholIds());
-      }
-    }
-
-    function saveAlcoholIds() {
-      try { localStorage.setItem(ALCOHOL_STORAGE_KEY, JSON.stringify(Array.from(alcoholIds))); } catch (err) {}
-    }
-
-    function toggleVenueAlcohol(num) {
-      const venue = VENUES.find(v => v.num === num);
-      if (!venue) return;
-      if (alcoholIds.has(num)) {
-        alcoholIds.delete(num);
-        showToast(`Alkohol eltávolítva: ${venue.name}`);
-      } else {
-        alcoholIds.add(num);
-        showToast(`Alkoholfogyasztás bejelölve: ${venue.name}`);
-      }
-      saveAlcoholIds();
-      updateAlcoholBadge();
-      updateView();
-    }
-
-    function updateAlcoholBadge() {
-      const badge = document.getElementById('alcohol-count-badge');
-      if (!badge) return;
-      const activeVenues = VENUES.filter(v => !deletedIds.has(v.num) && !purgedIds.has(v.num));
-      badge.textContent = `${activeVenues.filter(v => alcoholIds.has(v.num)).length} hely`;
-    }
-
-    function updateAlcoholFilterButtons() {
-      document.querySelectorAll('.alcohol-filter-btn').forEach(btn => {
-        const isSelected = btn.dataset.alcoholFilter === alcoholFilter;
-        btn.classList.toggle('bg-slate-900', isSelected);
-        btn.classList.toggle('text-white', isSelected);
-        btn.classList.toggle('border-slate-900', isSelected);
-        btn.classList.toggle('bg-white', !isSelected);
-        btn.classList.toggle('text-slate-600', !isSelected);
-        btn.classList.toggle('border-slate-300', !isSelected);
-      });
-    }
-
-    function loadAfter20Ids() {
-      try {
-        const raw = localStorage.getItem(AFTER20_STORAGE_KEY);
-        if (!raw) {
-          after20Ids = new Set(DEFAULT_AFTER20_IDS);
-          return;
-        }
-        const parsed = JSON.parse(raw);
-        after20Ids = new Set(Array.isArray(parsed) ? parsed : DEFAULT_AFTER20_IDS);
-      } catch (err) {
-        after20Ids = new Set(DEFAULT_AFTER20_IDS);
-      }
-    }
-
-    function saveAfter20Ids() {
-      try { localStorage.setItem(AFTER20_STORAGE_KEY, JSON.stringify(Array.from(after20Ids))); } catch (err) {}
-    }
-
-    function toggleVenueAfter20(num) {
-      const venue = VENUES.find(v => v.num === num);
-      if (!venue) return;
-      if (after20Ids.has(num)) {
-        after20Ids.delete(num);
-        showToast(`22:00 utáni alkohol eltávolítva: ${venue.name}`);
-      } else {
-        after20Ids.add(num);
-        showToast(`22:00 után is van alkohol: ${venue.name}`);
-      }
-      saveAfter20Ids();
-      updateAfter20Badge();
-      updateView();
-    }
-
-    function updateAfter20Badge() {
-      const badge = document.getElementById('after20-count-badge');
-      if (!badge) return;
-      const activeVenues = VENUES.filter(v => !deletedIds.has(v.num) && !purgedIds.has(v.num));
-      badge.textContent = `${activeVenues.filter(v => after20Ids.has(v.num)).length} hely`;
-    }
-
-    function updateAfter20FilterButtons() {
-      document.querySelectorAll('.after20-filter-btn').forEach(btn => {
-        const isSelected = btn.dataset.after20Filter === after20Filter;
-        btn.classList.toggle('bg-slate-900', isSelected);
-        btn.classList.toggle('text-white', isSelected);
-        btn.classList.toggle('border-slate-900', isSelected);
-        btn.classList.toggle('bg-white', !isSelected);
-        btn.classList.toggle('text-slate-600', !isSelected);
-        btn.classList.toggle('border-slate-300', !isSelected);
-      });
-    }
-
-    function loadCustomVenues() {
-      try {
-        const raw = localStorage.getItem(CUSTOM_VENUES_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (!Array.isArray(parsed)) return;
-        customVenues = parsed;
-        customVenues.forEach(cv => {
-          if (!VENUES.some(v => v.num === cv.num)) {
-            VENUES.push(cv);
-            DEFAULT_COORDS[cv.num] = { lat: cv.lat, lng: cv.lng };
-            DEFAULT_CATEGORIES[cv.num] = cv.category;
-          }
-        });
-      } catch (err) {}
-    }
-
-    function saveCustomVenues() {
-      try { localStorage.setItem(CUSTOM_VENUES_STORAGE_KEY, JSON.stringify(customVenues)); } catch (err) {}
-    }
-
-    function loadSavedEdits() {
-      try {
-        const raw = localStorage.getItem(EDITS_STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (!parsed || typeof parsed !== 'object') return;
-        VENUES.forEach(v => {
-          const edit = parsed[v.num];
-          if (edit && typeof edit === 'object') {
-            if (typeof edit.name === 'string') v.name = edit.name;
-            if (typeof edit.address === 'string') v.address = edit.address;
-            if (typeof edit.note === 'string') v.note = edit.note;
-            if (edit.category && CATEGORIES[edit.category]) v.category = edit.category;
-          }
-        });
-      } catch (err) {}
-    }
-
-    function saveVenueEdit(venue) {
-      try {
-        const raw = localStorage.getItem(EDITS_STORAGE_KEY);
-        const saved = raw ? JSON.parse(raw) : {};
-        saved[venue.num] = { name: venue.name, address: venue.address, note: venue.note || '', category: venue.category };
-        localStorage.setItem(EDITS_STORAGE_KEY, JSON.stringify(saved));
-      } catch (err) {}
-    }
-
-    function openEditVenueModal(num) {
-      const venue = VENUES.find(v => v.num === num);
-      if (!venue) return;
-      const catSelect = document.getElementById('edit-venue-category');
-      if (catSelect && catSelect.options.length === 0) {
-        Object.values(CATEGORIES).forEach(cat => {
-          const opt = document.createElement('option');
-          opt.value = cat.id;
-          opt.textContent = cat.shortLabel;
-          catSelect.appendChild(opt);
-        });
-      }
-      document.getElementById('edit-venue-num').value = venue.num;
-      document.getElementById('edit-venue-subtitle').textContent = `Azonosító: ${venue.num}`;
-      document.getElementById('edit-venue-name').value = venue.name;
-      document.getElementById('edit-venue-address').value = venue.address;
-      document.getElementById('edit-venue-category').value = venue.category;
-      document.getElementById('edit-venue-note').value = venue.note || '';
-      document.getElementById('edit-venue-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('edit-venue-name').focus(), 50);
-    }
-
-    function closeEditVenueModal() {
-      document.getElementById('edit-venue-modal').classList.add('hidden');
-    }
-
-    function submitEditVenue(e) {
-      e.preventDefault();
-      const num = document.getElementById('edit-venue-num').value;
-      const venue = VENUES.find(v => v.num === num);
-      if (!venue) return;
-      const name = document.getElementById('edit-venue-name').value.trim();
-      const address = document.getElementById('edit-venue-address').value.trim();
-      const category = document.getElementById('edit-venue-category').value;
-      const note = document.getElementById('edit-venue-note').value.trim();
-      if (!name || !address || !CATEGORIES[category]) return;
-      venue.name = name;
-      venue.address = address;
-      venue.category = category;
-      venue.note = note;
-      saveVenueEdit(venue);
-      saveVenueCategory(venue.num, category);
-      const customIdx = customVenues.findIndex(v => v.num === num);
-      if (customIdx !== -1) {
-        customVenues[customIdx] = { ...customVenues[customIdx], name, address, category, note };
-        saveCustomVenues();
-      }
-      activeCategories.add(category);
-      closeEditVenueModal();
-      renderCategoryFilters();
-      updateView();
-      showToast(`Hely frissítve: ${venue.name}`);
-    }
-
-    function openAddVenueModal() {
-      const catSelect = document.getElementById('add-venue-category');
-      if (catSelect && catSelect.options.length === 0) {
-        Object.values(CATEGORIES).forEach(cat => {
-          const opt = document.createElement('option');
-          opt.value = cat.id;
-          opt.textContent = cat.shortLabel;
-          catSelect.appendChild(opt);
-        });
-      }
-      document.getElementById('add-venue-form').reset();
-      document.getElementById('add-venue-modal').classList.remove('hidden');
-      setTimeout(() => document.getElementById('add-venue-name').focus(), 50);
-    }
-
-    function closeAddVenueModal() {
-      document.getElementById('add-venue-modal').classList.add('hidden');
-    }
-
-    function getNextCustomVenueNum() {
-      let maxIdx = 0;
-      VENUES.forEach(v => {
-        const match = /^U(\d+)$/.exec(v.num);
-        if (match) {
-          const n = parseInt(match[1], 10);
-          if (n > maxIdx) maxIdx = n;
-        }
-      });
-      return `U${maxIdx + 1}`;
-    }
-
-    function submitNewVenue(e) {
-      e.preventDefault();
-      const name = document.getElementById('add-venue-name').value.trim();
-      const address = document.getElementById('add-venue-address').value.trim();
-      const rawCategory = document.getElementById('add-venue-category').value;
-      const rawNote = document.getElementById('add-venue-note').value.trim();
-      const isClosed = document.getElementById('add-venue-closed').checked;
-      if (!name || !address || !CATEGORIES[rawCategory]) return;
-      const category = isClosed ? 'uncertain' : rawCategory;
-      const note = isClosed ? (rawNote ? `Megszűnt / bezárt – ${rawNote}` : 'Megszűnt / bezárt helyként rögzítve') : rawNote;
-      const center = map ? map.getCenter() : { lat: 47.330, lng: 17.468 };
-      const newVenue = {
-        num: getNextCustomVenueNum(),
-        name,
-        category,
-        address,
-        note,
-        lat: Number(center.lat.toFixed(6)),
-        lng: Number(center.lng.toFixed(6))
-      };
-      customVenues.push(newVenue);
-      VENUES.push(newVenue);
-      DEFAULT_COORDS[newVenue.num] = { lat: newVenue.lat, lng: newVenue.lng };
-      DEFAULT_CATEGORIES[newVenue.num] = newVenue.category;
-      saveCustomVenues();
-      activeCategories.add(newVenue.category);
-      if (!isClosed && (newVenue.category === 'pub' || newVenue.category === 'restaurant')) {
-        alcoholIds.add(newVenue.num);
-        saveAlcoholIds();
-      }
-      closeAddVenueModal();
-      updateVerifiedBadge();
-      updateAlcoholBadge();
-      renderCategoryFilters();
-      updateView();
-      if (map) map.flyTo([newVenue.lat, newVenue.lng], Math.max(map.getZoom(), 16), { duration: 0.5 });
-      showToast(isClosed ? `Bezárt hely hozzáadva: ${newVenue.name} (${newVenue.num})` : `Új hely hozzáadva: ${newVenue.name} (${newVenue.num})`);
-    }
-
-    function toggleVenueVerified(num) {
-      const venue = VENUES.find(v => v.num === num);
-      if (!venue) return;
-      if (verifiedIds.has(num)) {
-        verifiedIds.delete(num);
-        showToast(`Feloldva (újra mozgatható): ${venue.name}`);
-      } else {
-        verifiedIds.add(num);
-        showToast(`Rögzítve jó helyre: ${venue.name}`);
-      }
-      saveVerifiedIds();
-      updateVerifiedBadge();
-      updateView();
-    }
-
-    function updateVerifiedBadge() {
-      const badge = document.getElementById('verified-count-badge');
-      if (!badge) return;
-      const activeVenues = VENUES.filter(v => !deletedIds.has(v.num) && !purgedIds.has(v.num));
-      const verifiedActiveCount = activeVenues.filter(v => verifiedIds.has(v.num)).length;
-      badge.textContent = `${verifiedActiveCount} / ${activeVenues.length} rögzítve`;
-    }
-
-    function updateVerifiedFilterButtons() {
-      document.querySelectorAll('.verified-filter-btn').forEach(btn => {
-        const isSelected = btn.dataset.verifiedFilter === verifiedFilter;
-        btn.classList.toggle('bg-slate-900', isSelected);
-        btn.classList.toggle('text-white', isSelected);
-        btn.classList.toggle('border-slate-900', isSelected);
-        btn.classList.toggle('bg-white', !isSelected);
-        btn.classList.toggle('text-slate-600', !isSelected);
-        btn.classList.toggle('border-slate-300', !isSelected);
-      });
-    }
-
-    function openDeletedModal() {
-      renderDeletedVenuesList();
-      document.getElementById('deleted-venues-modal').classList.remove('hidden');
-    }
-
-    function closeDeletedModal() {
-      document.getElementById('deleted-venues-modal').classList.add('hidden');
-    }
-
-    function updateDeletedBadge() {
-      const label = document.getElementById('deleted-count-label');
-      if (label) {
-        const count = Array.from(deletedIds).filter(id => !purgedIds.has(id)).length;
-        label.textContent = String(count);
-      }
-    }
-
-    function openDeleteModal(num) {
-      const venue = VENUES.find(v => v.num === num);
-      if (!venue) return;
-      pendingDeleteNum = num;
-      const textEl = document.getElementById('confirm-delete-text');
-      if (textEl) {
-        textEl.textContent = `Biztosan törlöd (megszűntnek jelölöd) a(z) "${venue.name}" helyet? A Törölt helyek listából bármikor visszaállítható.`;
-      }
-      document.getElementById('confirm-delete-modal').classList.remove('hidden');
-    }
-
-    function closeDeleteModal() {
-      pendingDeleteNum = null;
-      document.getElementById('confirm-delete-modal').classList.add('hidden');
-    }
-
-    function confirmDeleteVenue() {
-      if (!pendingDeleteNum) return;
-      const venue = VENUES.find(v => v.num === pendingDeleteNum);
-      deletedIds.add(pendingDeleteNum);
-      saveDeletedIds();
-      closeDeleteModal();
-      if (map) map.closePopup();
-      updateDeletedBadge();
-      updateVerifiedBadge();
-      updateAlcoholBadge();
-      renderCategoryFilters();
-      updateView();
-      if (venue) showToast(`Törölve (megszűnt): ${venue.name}`);
-    }
-
-    function restoreDeletedVenue(num) {
-      const venue = VENUES.find(v => v.num === num);
-      deletedIds.delete(num);
-      saveDeletedIds();
-      updateDeletedBadge();
-      updateVerifiedBadge();
-      updateAlcoholBadge();
-      renderCategoryFilters();
-      renderDeletedVenuesList();
-      updateView();
-      if (venue) showToast(`Visszaállítva: ${venue.name}`);
-    }
-
-    function restoreAllDeletedVenues() {
-      if (deletedIds.size === 0) return;
-      deletedIds.clear();
-      saveDeletedIds();
-      updateDeletedBadge();
-      updateVerifiedBadge();
-      updateAlcoholBadge();
-      renderCategoryFilters();
-      renderDeletedVenuesList();
-      updateView();
-      closeDeletedModal();
-      showToast('Minden törölt hely visszaállítva.');
-    }
-
-    function renderDeletedVenuesList() {
-      const listEl = document.getElementById('deleted-venues-list');
-      const restoreAllBtn = document.getElementById('restore-all-deleted-btn');
-      if (!listEl) return;
-      const deletedVenues = VENUES.filter(v => deletedIds.has(v.num) && !purgedIds.has(v.num));
-      if (restoreAllBtn) restoreAllBtn.disabled = deletedVenues.length === 0;
-      if (deletedVenues.length === 0) {
-        listEl.innerHTML = '<div class="text-center py-6 px-3 text-slate-400 text-xs">Nincs törölt hely.</div>';
-        return;
-      }
-      listEl.innerHTML = '';
-      deletedVenues.forEach(venue => {
-        const cat = CATEGORIES[venue.category];
-        const row = document.createElement('div');
-        row.className = 'p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2';
-        row.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-6 h-6 rounded-full text-white text-[10px] font-bold flex items-center justify-center shrink-0" style="background-color: ${cat.color};">${venue.num}</span>
-            <div class="min-w-0">
-              <div class="text-xs font-semibold text-slate-800 truncate">${venue.name}</div>
-              <div class="text-[10px] text-slate-500 truncate">${venue.address}</div>
-            </div>
-          </div>
-        `;
-        const actions = document.createElement('div');
-        actions.className = 'flex items-center gap-1.5 shrink-0';
-
-        const restoreBtn = document.createElement('button');
-        restoreBtn.type = 'button';
-        restoreBtn.className = 'px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-[11px] font-semibold transition';
-        restoreBtn.textContent = 'Visszaállít';
-        restoreBtn.addEventListener('click', () => restoreDeletedVenue(venue.num));
-
-        const permDeleteBtn = document.createElement('button');
-        permDeleteBtn.type = 'button';
-        permDeleteBtn.className = 'px-2 py-1 rounded-lg bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold transition';
-        permDeleteBtn.textContent = 'Végleges törlés';
-        permDeleteBtn.addEventListener('click', () => permanentlyDeleteVenue(venue.num));
-
-        actions.appendChild(restoreBtn);
-        actions.appendChild(permDeleteBtn);
-        row.appendChild(actions);
-        listEl.appendChild(row);
-      });
-    }
-
-    function toggleEditMode() {
-      isEditMode = !isEditMode;
-      const btn = document.getElementById('edit-mode-toggle-btn');
-      const label = document.getElementById('edit-mode-label');
-      const banner = document.getElementById('edit-mode-banner');
-      const mapEl = document.getElementById('map');
-      btn.setAttribute('aria-pressed', String(isEditMode));
-      if (isEditMode) {
-        btn.classList.remove('bg-slate-800', 'hover:bg-slate-700', 'border-slate-600');
-        btn.classList.add('bg-amber-500', 'hover:bg-amber-400', 'border-amber-300', 'text-slate-950');
-        label.textContent = 'Szerkesztés: BE';
-        banner.classList.remove('hidden');
-        mapEl.classList.add('edit-mode-active');
-        showToast('Szerkesztési mód bekapcsolva – húzd a jelölőket!');
-      } else {
-        btn.classList.add('bg-slate-800', 'hover:bg-slate-700', 'border-slate-600');
-        btn.classList.remove('bg-amber-500', 'hover:bg-amber-400', 'border-amber-300', 'text-slate-950');
-        label.textContent = 'Szerkesztési mód';
-        banner.classList.add('hidden');
-        mapEl.classList.remove('edit-mode-active');
-        showToast('Szerkesztési mód kikapcsolva.');
-      }
-      updateView();
-    }
-
-    function exportCoordinatesJson() {
-      let saved = {};
-      let savedCategories = {};
-      try { const raw = localStorage.getItem(STORAGE_KEY); if (raw) saved = JSON.parse(raw); } catch (e) {}
-      try { const rawCat = localStorage.getItem(CATEGORY_STORAGE_KEY); if (rawCat) savedCategories = JSON.parse(rawCat); } catch (e) {}
-      const activeVenues = VENUES.filter(v => !deletedIds.has(v.num) && !purgedIds.has(v.num));
-      const payload = {
-        exportedAt: new Date().toISOString(),
-        modifiedCount: Object.keys(saved).length,
-        modifiedCoords: saved,
-        modifiedCategoryCount: Object.keys(savedCategories).length,
-        modifiedCategories: savedCategories,
-        customCount: customVenues.length,
-        customVenues,
-        verifiedCount: verifiedIds.size,
-        verifiedIds: Array.from(verifiedIds),
-        alcoholCount: alcoholIds.size,
-        alcoholIds: Array.from(alcoholIds),
-        after20Count: after20Ids.size,
-        after20Ids: Array.from(after20Ids),
-        deletedCount: deletedIds.size,
-        deletedIds: Array.from(deletedIds),
-        purgedCount: purgedIds.size,
-        purgedIds: Array.from(purgedIds),
-        allVenues: activeVenues.map(v => ({
-          num: v.num,
-          name: v.name,
-          category: v.category,
-          address: v.address,
-          verified: verifiedIds.has(v.num),
-          servesAlcohol: alcoholIds.has(v.num),
-          after20Alcohol: after20Ids.has(v.num),
-          lat: Number(v.lat.toFixed(6)),
-          lng: Number(v.lng.toFixed(6))
-        }))
-      };
-      const jsonStr = JSON.stringify(payload, null, 2);
-      try {
-        const tempArea = document.createElement('textarea');
-        tempArea.value = jsonStr;
-        tempArea.style.position = 'fixed';
-        tempArea.style.left = '-9999px';
-        document.body.appendChild(tempArea);
-        tempArea.select();
-        document.execCommand('copy');
-        document.body.removeChild(tempArea);
-      } catch (err) {}
-      try {
-        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = 'papa_vendeglatok_koord.json';
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
-      } catch (err) {}
-      showToast(`Exportálva (${payload.modifiedCount} pozíció, ${payload.modifiedCategoryCount} kategória) – vágólapra másolva!`);
-    }
-
-    function openRestoreModal() {
-      document.getElementById('confirm-restore-modal').classList.remove('hidden');
-    }
-
-    function closeRestoreModal() {
-      document.getElementById('confirm-restore-modal').classList.add('hidden');
-    }
-
-    function restoreDefaultCoords() {
-      try {
-        localStorage.removeItem(STORAGE_KEY);
-        localStorage.removeItem(DELETED_STORAGE_KEY);
-        localStorage.removeItem(PURGED_STORAGE_KEY);
-        localStorage.removeItem(CATEGORY_STORAGE_KEY);
-        localStorage.removeItem(VERIFIED_STORAGE_KEY);
-        localStorage.removeItem(ALCOHOL_STORAGE_KEY);
-        localStorage.removeItem(AFTER20_STORAGE_KEY);
-        localStorage.removeItem(EDITS_STORAGE_KEY);
-      } catch (err) {}
-      deletedIds = new Set(DEFAULT_DELETED_IDS);
-      purgedIds = new Set(DEFAULT_PURGED_IDS);
-      verifiedIds = new Set(DEFAULT_VERIFIED_IDS);
-      alcoholIds = new Set(getDefaultAlcoholIds());
-      after20Ids = new Set(DEFAULT_AFTER20_IDS);
-      verifiedFilter = 'all';
-      alcoholFilter = 'all';
-      after20Filter = 'all';
-      VENUES.forEach(v => {
-        const def = DEFAULT_COORDS[v.num];
-        if (def) { v.lat = def.lat; v.lng = def.lng; }
-        if (DEFAULT_CATEGORIES[v.num]) v.category = DEFAULT_CATEGORIES[v.num];
-      });
-      closeRestoreModal();
-      updateDeletedBadge();
-      updateVerifiedBadge();
-      updateAlcoholBadge();
-      updateAfter20Badge();
-      updateVerifiedFilterButtons();
-      updateAlcoholFilterButtons();
-      updateAfter20FilterButtons();
-      renderCategoryFilters();
-      updateView();
-      fitAllVisible();
-      showToast('Minden pozíció, kategória, rögzítés és törlés visszaállítva az alapértelmezett listára.');
-    }
-
     function getGoogleMapsUrl(venue) {
       return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`Pápa, ${venue.name}, ${venue.address}`)}`;
     }
 
     function createMarkerIcon(venue) {
       const cat = CATEGORIES[venue.category];
-      const isVerified = verifiedIds.has(venue.num);
       const isClosed = venue.category === 'uncertain';
-      const badgeHtml = isVerified ? '<span class="verified-badge-dot" title="Fix jó helyre téve">✓</span>' : '';
       const labelHtml = isClosed ? '<span class="text-[14px] leading-none">✝</span>' : venue.num;
       return L.divIcon({
         className: '',
-        html: `<div class="custom-marker-icon ${isVerified ? 'marker-verified' : ''}" style="background-color: ${cat.color};">${labelHtml}${badgeHtml}</div>`,
+        html: `<div class="custom-marker-icon" style="background-color: ${cat.color};">${labelHtml}</div>`,
         iconSize: [30, 30],
         iconAnchor: [15, 15],
         popupAnchor: [0, -16]
@@ -1562,20 +509,17 @@
     function createPopupHtml(venue) {
       const cat = CATEGORIES[venue.category];
       const url = getGoogleMapsUrl(venue);
-      const isVerified = verifiedIds.has(venue.num);
-      const servesAlcohol = alcoholIds.has(venue.num);
-      const isAfter20 = after20Ids.has(venue.num);
-      const noteHtml = venue.note ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 leading-snug"><strong>Megjegyzés:</strong> ${venue.note}</p>` : '';
-      const categoryOptionsHtml = Object.values(CATEGORIES)
-        .map(c => `<option value="${c.id}" ${c.id === venue.category ? 'selected' : ''}>${c.shortLabel}</option>`)
-        .join('');
+      const servesAlcohol = ALCOHOL_IDS.has(venue.num);
+      const isAfter20 = AFTER20_IDS.has(venue.num);
+      const noteHtml = venue.note
+        ? `<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 leading-snug"><strong>Megjegyzés:</strong> ${venue.note}</p>`
+        : '';
 
       return `
         <div class="text-slate-800">
           <div class="flex items-center gap-1.5 mb-1.5 flex-wrap">
             <span class="inline-flex items-center justify-center w-6 h-6 rounded-full text-white text-[11px] font-bold shrink-0" style="background-color: ${cat.color};">${venue.num}</span>
             <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-full text-white truncate" style="background-color: ${cat.color};">${cat.shortLabel}</span>
-            ${isVerified ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">✓ Fix helyen</span>' : ''}
             ${servesAlcohol ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">🍺 Alkohol</span>' : ''}
             ${isAfter20 ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800 border border-indigo-200">🌙 22:00+</span>' : ''}
           </div>
@@ -1583,19 +527,10 @@
           <p class="text-xs text-slate-600 mt-0.5">${venue.address}</p>
           <p class="text-[10px] text-slate-400 mt-1 font-mono">${venue.lat.toFixed(6)}, ${venue.lng.toFixed(6)}</p>
           ${noteHtml}
-          <div class="mt-2.5 pt-2 border-t border-slate-100">
-            <label class="block text-[10px] font-semibold uppercase tracking-wider text-slate-500 mb-1">Kategória módosítása</label>
-            <select data-category-num="${venue.num}" class="popup-category-select w-full px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-300 text-xs font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-              ${categoryOptionsHtml}
-            </select>
-          </div>
-          <div class="mt-3 flex flex-col gap-1.5">
-            <button type="button" data-edit-num="${venue.num}" class="popup-edit-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 border border-blue-200 text-blue-800 text-xs font-semibold transition">Adatok szerkesztése</button>
-            <button type="button" data-alcohol-num="${venue.num}" class="popup-alcohol-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${servesAlcohol ? 'bg-amber-500 hover:bg-amber-400 text-slate-950 border-amber-500' : 'bg-amber-50 hover:bg-amber-100 text-amber-900 border-amber-300'}">${servesAlcohol ? '🍺 Van alkohol (kikapcsolás)' : '🍺 Alkoholfogyasztás bejelölése'}</button>
-            <button type="button" data-after20-num="${venue.num}" class="popup-after20-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${isAfter20 ? 'bg-indigo-600 hover:bg-indigo-500 text-white border-indigo-600' : 'bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border-indigo-300'}">${isAfter20 ? '🌙 22:00 után van (kikapcsolás)' : '🌙 Alkohol 22:00 után (bejelölés)'}</button>
-            <button type="button" data-verify-num="${venue.num}" class="popup-verify-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition border ${isVerified ? 'bg-emerald-600 hover:bg-emerald-500 text-white border-emerald-600' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border-emerald-300'}">${isVerified ? '✓ Rögzítve (feloldás)' : '✓ Jó helyen van (rögzítés)'}</button>
-            <a href="${url}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold transition no-underline">Keresés Google Térképen</a>
-            <button type="button" data-delete-num="${venue.num}" class="popup-delete-btn w-full inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-semibold transition">Törlés (megszűnt)</button>
+          <div class="mt-3">
+            <a href="${url}" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg bg-slate-900 hover:bg-slate-700 text-white text-xs font-semibold transition no-underline">
+              Keresés Google Térképen
+            </a>
           </div>
         </div>
       `;
@@ -1604,16 +539,45 @@
     function getFilteredVenues() {
       const q = searchQuery.trim().toLowerCase();
       return VENUES.filter(v => {
-        if (deletedIds.has(v.num) || purgedIds.has(v.num)) return false;
         if (!activeCategories.has(v.category)) return false;
-        if (verifiedFilter === 'verified' && !verifiedIds.has(v.num)) return false;
-        if (verifiedFilter === 'unverified' && verifiedIds.has(v.num)) return false;
-        if (alcoholFilter === 'yes' && !alcoholIds.has(v.num)) return false;
-        if (alcoholFilter === 'no' && alcoholIds.has(v.num)) return false;
-        if (after20Filter === 'yes' && !after20Ids.has(v.num)) return false;
-        if (after20Filter === 'no' && after20Ids.has(v.num)) return false;
+        if (alcoholFilter === 'yes' && !ALCOHOL_IDS.has(v.num)) return false;
+        if (alcoholFilter === 'no' && ALCOHOL_IDS.has(v.num)) return false;
+        if (after20Filter === 'yes' && !AFTER20_IDS.has(v.num)) return false;
+        if (after20Filter === 'no' && AFTER20_IDS.has(v.num)) return false;
         if (!q) return true;
-        return v.name.toLowerCase().includes(q) || v.address.toLowerCase().includes(q) || v.num.toLowerCase().includes(q) || (v.note && v.note.toLowerCase().includes(q));
+        return (
+          v.name.toLowerCase().includes(q) ||
+          v.address.toLowerCase().includes(q) ||
+          v.num.toLowerCase().includes(q) ||
+          (v.note && v.note.toLowerCase().includes(q))
+        );
+      });
+    }
+
+    function updateFilterBadges() {
+      document.getElementById('alcohol-count-badge').textContent = `${VENUES.filter(v => ALCOHOL_IDS.has(v.num)).length} hely`;
+      document.getElementById('after20-count-badge').textContent = `${VENUES.filter(v => AFTER20_IDS.has(v.num)).length} hely`;
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll('.alcohol-filter-btn').forEach(btn => {
+        const active = btn.dataset.alcoholFilter === alcoholFilter;
+        btn.classList.toggle('bg-slate-900', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-slate-900', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('border-slate-300', !active);
+      });
+
+      document.querySelectorAll('.after20-filter-btn').forEach(btn => {
+        const active = btn.dataset.after20Filter === after20Filter;
+        btn.classList.toggle('bg-slate-900', active);
+        btn.classList.toggle('text-white', active);
+        btn.classList.toggle('border-slate-900', active);
+        btn.classList.toggle('bg-white', !active);
+        btn.classList.toggle('text-slate-600', !active);
+        btn.classList.toggle('border-slate-300', !active);
       });
     }
 
@@ -1621,7 +585,7 @@
       const container = document.getElementById('category-filters');
       container.innerHTML = '';
       Object.values(CATEGORIES).forEach(cat => {
-        const count = VENUES.filter(v => v.category === cat.id && !deletedIds.has(v.num) && !purgedIds.has(v.num)).length;
+        const count = VENUES.filter(v => v.category === cat.id).length;
         const isActive = activeCategories.has(cat.id);
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -1642,98 +606,58 @@
       if (!markersLayer) return;
       const filtered = getFilteredVenues();
       markersLayer.clearLayers();
+
       const listEl = document.getElementById('venue-list');
       listEl.innerHTML = '';
       document.getElementById('visible-count-badge').textContent = `${filtered.length} hely`;
       document.getElementById('header-count-badge').textContent = `${filtered.length} hely`;
 
       if (filtered.length === 0) {
-        listEl.innerHTML = '<div class="text-center py-8 px-4 text-slate-400"><p class="text-sm font-semibold text-slate-600">Nincs találat</p><p class="text-xs mt-1">Próbálj más keresőszót vagy töröld a szűrőket.</p></div>';
+        listEl.innerHTML = `
+          <div class="text-center py-8 px-4 text-slate-400">
+            <p class="text-sm font-semibold text-slate-600">Nincs találat</p>
+            <p class="text-xs mt-1">Próbálj más keresőszót vagy töröld a szűrőket.</p>
+          </div>
+        `;
         return;
       }
 
       filtered.forEach(venue => {
         const cat = CATEGORIES[venue.category];
-        const isVerified = verifiedIds.has(venue.num);
-        const servesAlcohol = alcoholIds.has(venue.num);
-        const isAfter20 = after20Ids.has(venue.num);
+        const servesAlcohol = ALCOHOL_IDS.has(venue.num);
+        const isAfter20 = AFTER20_IDS.has(venue.num);
+        const isClosed = venue.category === 'uncertain';
 
         const marker = L.marker([venue.lat, venue.lng], {
           icon: createMarkerIcon(venue),
-          draggable: isEditMode && !isVerified
+          draggable: false
         }).bindPopup(createPopupHtml(venue), { maxWidth: 280 });
-
-        marker.on('dragend', () => {
-          const pos = marker.getLatLng();
-          venue.lat = Number(pos.lat.toFixed(6));
-          venue.lng = Number(pos.lng.toFixed(6));
-          saveVenueCoord(venue);
-          marker.setPopupContent(createPopupHtml(venue));
-          showToast(`Új pozíció mentve: ${venue.name}`);
-        });
-
-        marker.on('popupopen', (e) => {
-          const popupEl = e.popup.getElement();
-          if (!popupEl) return;
-          popupEl.querySelector('.popup-edit-btn')?.addEventListener('click', () => openEditVenueModal(venue.num));
-          popupEl.querySelector('.popup-alcohol-btn')?.addEventListener('click', () => toggleVenueAlcohol(venue.num));
-          popupEl.querySelector('.popup-after20-btn')?.addEventListener('click', () => toggleVenueAfter20(venue.num));
-          popupEl.querySelector('.popup-verify-btn')?.addEventListener('click', () => toggleVenueVerified(venue.num));
-          popupEl.querySelector('.popup-delete-btn')?.addEventListener('click', () => openDeleteModal(venue.num));
-          popupEl.querySelector('.popup-category-select')?.addEventListener('change', (ev) => changeVenueCategory(venue.num, ev.target.value));
-        });
 
         marker.addTo(markersLayer);
 
-        const row = document.createElement('div');
-        row.className = 'w-full p-2.5 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-300 transition flex items-center gap-2 shadow-sm group';
-
-        const itemBtn = document.createElement('button');
-        itemBtn.type = 'button';
-        itemBtn.className = 'flex-1 text-left flex items-start gap-2.5 min-w-0';
-        itemBtn.innerHTML = `<span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="background-color: ${cat.color};">${venue.num}</span><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-900 truncate group-hover:text-blue-700">${venue.name}</div><div class="text-[11px] text-slate-500 truncate mt-0.5">${venue.address}</div><div class="mt-1 flex items-center gap-1.5 flex-wrap"><span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${cat.shortLabel}</span></div></div>`;
-        itemBtn.addEventListener('click', () => {
+        const row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'w-full text-left p-2.5 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200/80 hover:border-blue-300 transition flex items-start gap-2.5 shadow-sm group';
+        row.innerHTML = `
+          <span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5 shadow-sm" style="background-color: ${cat.color};">
+            ${isClosed ? '<span class="text-[13px] leading-none">✝</span>' : venue.num}
+          </span>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-bold text-slate-900 truncate group-hover:text-blue-700">${venue.name}</div>
+            <div class="text-[11px] text-slate-500 truncate mt-0.5">${venue.address}</div>
+            <div class="mt-1 flex items-center gap-1.5 flex-wrap">
+              <span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">${cat.shortLabel}</span>
+              ${servesAlcohol ? '<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">🍺 Alkohol</span>' : ''}
+              ${isAfter20 ? '<span class="inline-block text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">🌙 22:00+</span>' : ''}
+            </div>
+          </div>
+        `;
+        row.addEventListener('click', () => {
           map.flyTo([venue.lat, venue.lng], Math.max(map.getZoom(), 16), { duration: 0.55 });
           setTimeout(() => marker.openPopup(), 560);
           closeMobileSidebar();
         });
 
-        const editRowBtn = document.createElement('button');
-        editRowBtn.type = 'button';
-        editRowBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-blue-600 hover:bg-blue-50 transition shrink-0';
-        editRowBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>';
-        editRowBtn.addEventListener('click', (e) => { e.stopPropagation(); openEditVenueModal(venue.num); });
-
-        const alcoholRowBtn = document.createElement('button');
-        alcoholRowBtn.type = 'button';
-        alcoholRowBtn.className = `p-1.5 rounded-lg transition shrink-0 text-sm leading-none flex items-center justify-center ${servesAlcohol ? 'bg-amber-100 hover:bg-amber-200 ring-1 ring-amber-300' : 'grayscale opacity-35 hover:opacity-100 hover:grayscale-0 hover:bg-amber-50'}`;
-        alcoholRowBtn.textContent = '🍺';
-        alcoholRowBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleVenueAlcohol(venue.num); });
-
-        const after20RowBtn = document.createElement('button');
-        after20RowBtn.type = 'button';
-        after20RowBtn.className = `p-1.5 rounded-lg transition shrink-0 text-sm leading-none flex items-center justify-center ${isAfter20 ? 'bg-indigo-100 hover:bg-indigo-200 ring-1 ring-indigo-300' : 'grayscale opacity-35 hover:opacity-100 hover:grayscale-0 hover:bg-indigo-50'}`;
-        after20RowBtn.textContent = '🌙';
-        after20RowBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleVenueAfter20(venue.num); });
-
-        const verifyRowBtn = document.createElement('button');
-        verifyRowBtn.type = 'button';
-        verifyRowBtn.className = `p-1.5 rounded-lg transition shrink-0 ${isVerified ? 'text-emerald-600 bg-emerald-50 hover:bg-emerald-100' : 'text-slate-300 hover:text-emerald-600 hover:bg-emerald-50'}`;
-        verifyRowBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" /></svg>';
-        verifyRowBtn.addEventListener('click', (e) => { e.stopPropagation(); toggleVenueVerified(venue.num); });
-
-        const trashBtn = document.createElement('button');
-        trashBtn.type = 'button';
-        trashBtn.className = 'p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 transition shrink-0';
-        trashBtn.innerHTML = '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6M9 7V4a1 1 0 011-1h4a1 1 0 011 1v3M4 7h16" /></svg>';
-        trashBtn.addEventListener('click', (e) => { e.stopPropagation(); openDeleteModal(venue.num); });
-
-        row.appendChild(itemBtn);
-        row.appendChild(editRowBtn);
-        row.appendChild(alcoholRowBtn);
-        row.appendChild(after20RowBtn);
-        row.appendChild(verifyRowBtn);
-        row.appendChild(trashBtn);
         listEl.appendChild(row);
       });
     }
@@ -1741,29 +665,37 @@
     function fitAllVisible() {
       if (!map || !markersLayer) return;
       const layers = markersLayer.getLayers();
-      if (layers.length === 0) { map.setView([47.329, 17.468], 14); return; }
+      if (layers.length === 0) {
+        map.setView([47.330, 17.468], 14);
+        return;
+      }
       map.fitBounds(L.featureGroup(layers).getBounds().pad(0.12), { maxZoom: 16 });
     }
 
     function resetFiltersAndFit() {
       searchQuery = '';
-      verifiedFilter = 'all';
       alcoholFilter = 'all';
       after20Filter = 'all';
       document.getElementById('search-input').value = '';
       document.getElementById('clear-search-btn').classList.add('hidden');
       Object.keys(CATEGORIES).forEach(k => activeCategories.add(k));
-      updateVerifiedFilterButtons();
-      updateAlcoholFilterButtons();
-      updateAfter20FilterButtons();
+      updateFilterButtons();
       renderCategoryFilters();
       updateView();
       fitAllVisible();
       closeMobileSidebar();
     }
 
-    function safeInvalidate() { if (map) map.invalidateSize(true); }
-    function scheduleInvalidate() { safeInvalidate(); setTimeout(safeInvalidate, 100); setTimeout(safeInvalidate, 300); setTimeout(safeInvalidate, 600); }
+    function safeInvalidate() {
+      if (map) map.invalidateSize(true);
+    }
+
+    function scheduleInvalidate() {
+      safeInvalidate();
+      setTimeout(safeInvalidate, 100);
+      setTimeout(safeInvalidate, 300);
+      setTimeout(safeInvalidate, 600);
+    }
 
     function toggleMobileSidebar() {
       const sidebar = document.getElementById('sidebar');
@@ -1788,16 +720,33 @@
         showStatusBanner('A Leaflet térképkönyvtár nem töltődött be.', true);
         return;
       }
-      if (map) { scheduleInvalidate(); return; }
+      if (map) {
+        scheduleInvalidate();
+        return;
+      }
 
       map = L.map('map', { center: [47.330, 17.468], zoom: 14, zoomControl: true });
-      esriStreetLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
-      esriTopoLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
-      esriSatelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { attribution: 'Tiles &copy; Esri', maxZoom: 19 });
-      openTopoLayer = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { attribution: '&copy; OpenTopoMap', subdomains: 'abc', maxZoom: 17 });
+
+      const esriStreetLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',
+        { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
+      );
+      const esriTopoLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Topo_Map/MapServer/tile/{z}/{y}/{x}',
+        { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
+      );
+      const esriSatelliteLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+        { attribution: 'Tiles &copy; Esri', maxZoom: 19 }
+      );
+      const openTopoLayer = L.tileLayer(
+        'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+        { attribution: '&copy; OpenTopoMap', subdomains: 'abc', maxZoom: 17 }
+      );
 
       showStatusBanner('Térkép betöltése...', false);
       const handleTileLoad = () => { activeTileErrors = 0; hideStatusBanner(); };
+
       esriStreetLayer.on('tileload', handleTileLoad);
       esriStreetLayer.on('tileerror', () => {
         activeTileErrors++;
@@ -1810,6 +759,7 @@
       esriTopoLayer.on('tileload', handleTileLoad);
       esriSatelliteLayer.on('tileload', handleTileLoad);
       openTopoLayer.on('tileload', handleTileLoad);
+
       esriStreetLayer.addTo(map);
 
       L.control.layers({
@@ -1821,22 +771,8 @@
 
       markersLayer = L.layerGroup().addTo(map);
 
-      loadCustomVenues();
-      loadSavedCoords();
-      loadSavedCategories();
-      loadSavedEdits();
-      loadDeletedIds();
-      loadPurgedIds();
-      loadVerifiedIds();
-      loadAlcoholIds();
-      loadAfter20Ids();
-      updateDeletedBadge();
-      updateVerifiedBadge();
-      updateAlcoholBadge();
-      updateAfter20Badge();
-      updateVerifiedFilterButtons();
-      updateAlcoholFilterButtons();
-      updateAfter20FilterButtons();
+      updateFilterBadges();
+      updateFilterButtons();
       renderCategoryFilters();
       updateView();
       scheduleInvalidate();
@@ -1845,33 +781,43 @@
     document.addEventListener('DOMContentLoaded', () => {
       try {
         initMap();
+
         const searchInput = document.getElementById('search-input');
         const clearSearchBtn = document.getElementById('clear-search-btn');
-        searchInput.addEventListener('input', (e) => { searchQuery = e.target.value; clearSearchBtn.classList.toggle('hidden', !searchQuery); updateView(); });
-        clearSearchBtn.addEventListener('click', () => { searchQuery = ''; searchInput.value = ''; clearSearchBtn.classList.add('hidden'); updateView(); searchInput.focus(); });
+
+        searchInput.addEventListener('input', (e) => {
+          searchQuery = e.target.value;
+          clearSearchBtn.classList.toggle('hidden', !searchQuery);
+          updateView();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+          searchQuery = '';
+          searchInput.value = '';
+          clearSearchBtn.classList.add('hidden');
+          updateView();
+          searchInput.focus();
+        });
+
         document.getElementById('reset-and-fit-btn').addEventListener('click', resetFiltersAndFit);
         document.getElementById('header-fit-btn').addEventListener('click', fitAllVisible);
-        document.querySelectorAll('.verified-filter-btn').forEach(btn => btn.addEventListener('click', () => { verifiedFilter = btn.dataset.verifiedFilter; updateVerifiedFilterButtons(); updateView(); }));
-        document.querySelectorAll('.alcohol-filter-btn').forEach(btn => btn.addEventListener('click', () => { alcoholFilter = btn.dataset.alcoholFilter; updateAlcoholFilterButtons(); updateView(); }));
-        document.querySelectorAll('.after20-filter-btn').forEach(btn => btn.addEventListener('click', () => { after20Filter = btn.dataset.after20Filter; updateAfter20FilterButtons(); updateView(); }));
-        document.getElementById('edit-mode-toggle-btn').addEventListener('click', toggleEditMode);
-        document.getElementById('open-add-venue-btn').addEventListener('click', openAddVenueModal);
-        document.getElementById('close-add-venue-modal-btn').addEventListener('click', closeAddVenueModal);
-        document.getElementById('cancel-add-venue-btn').addEventListener('click', closeAddVenueModal);
-        document.getElementById('add-venue-form').addEventListener('submit', submitNewVenue);
-        document.getElementById('close-edit-venue-modal-btn').addEventListener('click', closeEditVenueModal);
-        document.getElementById('cancel-edit-venue-btn').addEventListener('click', closeEditVenueModal);
-        document.getElementById('edit-venue-form').addEventListener('submit', submitEditVenue);
-        document.getElementById('export-coords-btn').addEventListener('click', exportCoordinatesJson);
-        document.getElementById('open-deleted-btn').addEventListener('click', openDeletedModal);
-        document.getElementById('close-deleted-modal-btn').addEventListener('click', closeDeletedModal);
-        document.getElementById('close-deleted-modal-footer-btn').addEventListener('click', closeDeletedModal);
-        document.getElementById('restore-all-deleted-btn').addEventListener('click', restoreAllDeletedVenues);
-        document.getElementById('restore-defaults-btn').addEventListener('click', openRestoreModal);
-        document.getElementById('cancel-restore-btn').addEventListener('click', closeRestoreModal);
-        document.getElementById('confirm-restore-btn').addEventListener('click', restoreDefaultCoords);
-        document.getElementById('cancel-delete-btn').addEventListener('click', closeDeleteModal);
-        document.getElementById('confirm-delete-btn').addEventListener('click', confirmDeleteVenue);
+
+        document.querySelectorAll('.alcohol-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            alcoholFilter = btn.dataset.alcoholFilter;
+            updateFilterButtons();
+            updateView();
+          });
+        });
+
+        document.querySelectorAll('.after20-filter-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            after20Filter = btn.dataset.after20Filter;
+            updateFilterButtons();
+            updateView();
+          });
+        });
+
         document.getElementById('mobile-toggle-btn').addEventListener('click', toggleMobileSidebar);
         document.getElementById('close-sidebar-btn').addEventListener('click', closeMobileSidebar);
         document.getElementById('sidebar-backdrop').addEventListener('click', closeMobileSidebar);
@@ -1881,7 +827,11 @@
       }
     });
 
-    window.addEventListener('load', () => { if (!map) initMap(); scheduleInvalidate(); });
+    window.addEventListener('load', () => {
+      if (!map) initMap();
+      scheduleInvalidate();
+    });
+
     window.addEventListener('resize', () => safeInvalidate());
   </script>
 </body>
