@@ -958,6 +958,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #history-page{font-size:11px;align-self:center;white-space:nowrap}
 @media(max-width:720px),(max-height:610px){.history-node .history-circle{width:37px;height:37px;font-size:16px;border-width:2px}.history-root .history-circle{width:44px;height:44px}.history-name,.history-root .history-name{font-size:10px;min-width:76px;max-width:102px;padding:4px 5px}.history-node .history-role{font-size:8px}#history-footer{font-size:10px;bottom:8px}}
 </style>
+<style>.photo-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.photo-card{border:1px solid #e2e8f0;border-radius:12px;overflow:hidden;background:#fff;min-width:0}
+.photo-image-button{display:block;width:100%;border:0;background:#f1f5f9;padding:0;cursor:zoom-in}
+.photo-image-button img{width:100%;height:160px;display:block;object-fit:contain}
+.photo-card-text{display:grid;gap:6px;padding:10px;font-size:12px;overflow-wrap:anywhere}
+.photo-card-text small,.photo-card small{color:#64748b;font-size:11px}
+.photo-tag{width:max-content;max-width:100%;border-radius:8px;padding:3px 6px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:600}
+.photo-empty{display:grid;place-items:center;min-height:80px;text-align:center;padding:15px;background:#f8fafc;color:#64748b;border:1px dashed #cbd5e1;border-radius:9px}
+.photo-preview img,.photo-full{width:100%;max-height:58vh;object-fit:contain;background:#f1f5f9;border-radius:8px}
+.photo-progress{width:100%;height:12px;accent-color:#2563eb}
+#community-dialog .photo-consent{display:flex;align-items:center;gap:8px}#community-dialog .photo-consent input{width:auto}
+#history-photos{white-space:nowrap}
+@media(max-width:480px){.photo-grid{grid-template-columns:1fr}.photo-image-button img{height:180px}}
+</style>
 </head>
 <body>
 <dialog id="community-dialog" aria-labelledby="community-title">
@@ -1122,7 +1136,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div id="map"></div>
     <div id="history-overlay" class="hidden" aria-label="Korábbi helynevek">
       <div id="history-shade"></div><div id="history-spider"></div>
-      <div id="history-info"><div><h3 id="history-title"></h3><p id="history-subtitle"></p></div><div id="history-pages" class="hidden history-info-actions"><button id="history-prev" type="button">‹</button><span id="history-page"></span><button id="history-next" type="button">›</button></div><div class="history-info-actions"><button type="button" id="history-close" aria-label="Bezárás">✕</button></div></div>
+      <div id="history-info"><div><h3 id="history-title"></h3><p id="history-subtitle"></p></div><div id="history-pages" class="hidden history-info-actions"><button id="history-prev" type="button">‹</button><span id="history-page"></span><button id="history-next" type="button">›</button></div><div class="history-info-actions"><button type="button" id="history-photos">Fotók</button><button type="button" id="history-close" aria-label="Bezárás">✕</button></div></div>
       <div id="history-footer">A régi nevek ugyanahhoz a helyszínhez tartoznak. Középső jelölő: adatlap. Bezárás: háttér vagy Esc.</div>
     </div>
 
@@ -1227,7 +1241,7 @@ function historyNode(parent,x,y,name,role,root,index,top){
  if(root)b.style.setProperty("--root-color",CATEGORIES[v.category].color);
  b.innerHTML='<span class="history-circle">'+(root?(v.category==="uncertain"?"✝":esc(v.num)):index+1)+'</span><span class="history-name">'+esc(name)+'<span class="history-role">'+esc(role)+'</span></span>';
  b.setAttribute("aria-pressed","false");
- b.onclick=()=>{if(root){const id=historyFocus.v.num;closeHistory();rowCache.get(id)?.marker.openPopup()}else{historyFocus.pinned=true;parent.querySelectorAll(".history-node").forEach(n=>{n.classList.toggle("history-chosen",n===b);n.setAttribute("aria-pressed",n===b?"true":"false")});$("history-title").textContent=name;$("history-subtitle").textContent="Korábbi elnevezés • "+v.name;}};parent.append(b)
+ b.onclick=()=>{if(root){const id=historyFocus.v.num;closeHistory();rowCache.get(id)?.marker.openPopup()}else{historyFocus.pinned=true;historyFocus.selectedName=name;parent.querySelectorAll(".history-node").forEach(n=>{n.classList.toggle("history-chosen",n===b);n.setAttribute("aria-pressed",n===b?"true":"false")});$("history-title").textContent=name;$("history-subtitle").textContent="Korábbi elnevezés • "+v.name;}};parent.append(b)
 }
 function historyPageSize(w,h){return w<520||h<450?Math.max(1,Math.min(3,Math.floor(w/105))):w<720||h<610?3:6}
 function openHistory(v,center,pinned=true){
@@ -1244,7 +1258,7 @@ function renderHistory(){
  const {v}=historyFocus,all=names(v),o=$("history-overlay"),el=$("history-spider"),w=o.clientWidth,h=o.clientHeight,p=map.latLngToContainerPoint([v.lat,v.lng]);
  if(!w||!h)return;
  const pageSize=historyPageSize(w,h);if(historyFocus.pageSize!==pageSize){const first=historyFocus.page*(historyFocus.pageSize||pageSize);historyFocus.pageSize=pageSize;historyFocus.page=Math.min(Math.floor(first/pageSize),Math.ceil(all.length/pageSize)-1)}
- const page=historyFocus.page,show=all.slice(page*pageSize,page*pageSize+pageSize),compact=w<720||h<610;
+ historyFocus.selectedName="";const page=historyFocus.page,show=all.slice(page*pageSize,page*pageSize+pageSize),compact=w<720||h<610;
  let x,y,ns=[];const clamp=(n,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,n));
  if(compact){
    // Fan stays legible on a phone; horizontal spacing adapts to viewport.
@@ -1351,15 +1365,15 @@ function loginView(register=false){openC(register?"Regisztráció":"Közösségi
 }
 function homeView(){
  if(!onlineReady){openC("Közösség",offlineText());return}if(!account){nextView=null;loginView();return}
- openC(account.admin?"Adminisztráció":"Közösség",'<div class="c-card"><strong>'+esc(account.username)+'</strong><div class="c-muted">'+(account.admin?"Adminisztrátor":"Közösségi tag")+'</div></div><div class="c-grid">'+cButton(account.admin?"Új helyszín felvétele":"Új helyszín javaslata","new","c-primary")+cButton("Saját javaslatok","mine")+(account.admin?cButton("Beérkezett javaslatok","queue","c-primary")+cButton("Módosítási előzmények","history")+cButton("Felhasználók","users")+cButton("Adatbázis mentése (JSON)","download"):"")+'</div><div class="c-muted">Válassz egy helyet a térképen a pontosság értékeléséhez vagy adatjavítás javaslatához.</div>'+cButton("Kijelentkezés","logout"));
+ openC(account.admin?"Adminisztráció":"Közösség",'<div class="c-card"><strong>'+esc(account.username)+'</strong><div class="c-muted">'+(account.admin?"Adminisztrátor":"Közösségi tag")+'</div></div><div class="c-grid">'+cButton(account.admin?"Új helyszín felvétele":"Új helyszín javaslata","new","c-primary")+cButton("Saját javaslatok","mine")+cButton("Saját fotóim","photo-mine")+(account.admin?cButton("Fotók jóváhagyása","photo-queue","c-primary")+cButton("Beérkezett javaslatok","queue","c-primary")+cButton("Módosítási előzmények","history")+cButton("Felhasználók","users")+cButton("Adatbázis mentése (JSON)","download"):"")+'</div><div class="c-muted">Válassz egy helyet a térképen a pontosság értékeléséhez vagy adatjavítás javaslatához.</div>'+cButton("Kijelentkezés","logout"));
 }
 function communityPopup(v){
  const cnt=Number(v._ratingCount)||0,avg=Number(v._ratingAvg)||0;
- return '<div class="mt-2 border-t border-slate-200 pt-2"><div class="text-xs text-slate-600 mb-2">'+(cnt?'★ '+esc(avg.toFixed(1))+' / 5 · '+cnt+' értékelés':'Még nincs közösségi értékelés')+'</div><button type="button" class="c-popup-button w-full" data-community-venue="'+esc(v.num)+'">Adatok ellenőrzése / javaslat</button></div>';
+ return '<div class="mt-2 border-t border-slate-200 pt-2"><div class="text-xs text-slate-600 mb-2">'+(cnt?'★ '+esc(avg.toFixed(1))+' / 5 · '+cnt+' értékelés':'Még nincs közösségi értékelés')+'</div><button type="button" class="c-popup-button w-full" data-community-venue="'+esc(v.num)+'">Adatok ellenőrzése / javaslat</button><button type="button" class="c-popup-button w-full mt-1.5" style="background:#fff;color:#1d4ed8;border-color:#bfdbfe" data-photo-venue="'+esc(v.num)+'">📷 Fotók / képgaléria</button></div>';
 }
 async function placeView(num){
  const v=VENUES.find(x=>x.num===num);if(!v)return;locked(async()=>{
- const seq=openC(v.name,'<div class="c-muted">'+esc(v.address||"Cím nincs rögzítve")+'</div><div class="c-card"><h4>Az adatok pontossága</h4><div class="c-muted">Nem a vendéglátóhely minőségét értékeled.</div><div id="c-stars" class="c-stars">'+[1,2,3,4,5].map(i=>'<button type="button" class="c-star" data-star="'+i+'" aria-label="'+i+' csillag">★</button>').join("")+'</div><div id="c-star-description" class="c-muted">Válassz 1–5 csillagot.</div><div class="c-muted">'+(v._ratingCount?esc(v._ratingAvg)+' / 5 · '+v._ratingCount+' értékelés':'Még nincs értékelés.')+'</div>'+cButton("Értékelés mentése","rate","c-primary")+'</div><div class="c-row">'+cButton("Adatjavítás javaslata","propose","c-primary")+(account.admin?cButton("Közvetlen szerkesztés","edit")+cButton("Archiválás","archive","c-danger"):"")+'</div>');
+ const seq=openC(v.name,'<div class="c-muted">'+esc(v.address||"Cím nincs rögzítve")+'</div><div class="c-card"><h4>Az adatok pontossága</h4><div class="c-muted">Nem a vendéglátóhely minőségét értékeled.</div><div id="c-stars" class="c-stars">'+[1,2,3,4,5].map(i=>'<button type="button" class="c-star" data-star="'+i+'" aria-label="'+i+' csillag">★</button>').join("")+'</div><div id="c-star-description" class="c-muted">Válassz 1–5 csillagot.</div><div class="c-muted">'+(v._ratingCount?esc(v._ratingAvg)+' / 5 · '+v._ratingCount+' értékelés':'Még nincs értékelés.')+'</div>'+cButton("Értékelés mentése","rate","c-primary")+'</div><div class="c-row">'+cButton("Adatjavítás javaslata","propose","c-primary")+pBtn("Fotók","place-gallery")+(account.admin?cButton("Közvetlen szerkesztés","edit")+cButton("Archiválás","archive","c-danger"):"")+'</div>');
  body.dataset.communityVenueId=num;body.dataset.revision=v._revision;body.dataset.stars="0";
  try{const r=await rpc("my_rating",{num});if(seq===modalSeq&&r.stars&&body.dataset.stars==="0")setStars(r.stars)}catch(e){if(seq===modalSeq)msg(e.message)}
  });
@@ -1403,6 +1417,8 @@ body.addEventListener("click",e=>{let b=e.target.closest("button");if(!b)return;
   if(action==="home")return homeView();
   if(action==="login"||action==="register")return loginView(action==="register");
   if(action==="logout"){try{await rpc("logout")}finally{clearSession();homeView()}return}
+  if(action==="photo-mine")return photoMine();
+  if(action==="photo-queue")return photoQueue();
   if(action==="new")return locked(()=>editView(null,account.admin));
   if(["mine","queue","history","users"].includes(action))return listView(action);
   if(action==="download")return jsonDownload();
@@ -1418,6 +1434,97 @@ body.addEventListener("click",e=>{let b=e.target.closest("button");if(!b)return;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-community-venue]");if(b){e.preventDefault();e.stopPropagation();placeView(b.dataset.communityVenue)}});
 $("community-close").onclick=()=>dlg.close();$("community-header-btn").onclick=homeView;$("community-refresh").onclick=()=>refreshData();$("map-pick-cancel").onclick=()=>cancelPick();
 document.addEventListener("DOMContentLoaded",async()=>{map?.on("click",e=>{if(pick)cancelPick(e.latlng)});document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pick)cancelPick()});await refreshData();if(sessionToken){try{let r=await rpc("me");account={username:r.username,admin:r.admin};updateCommunityHeader()}catch(e){if(onlineReady)clearSession()}}setInterval(()=>{if(!dlg.open&&!pick&&!document.hidden)refreshData()},60000)});
+
+</script>
+<script>
+/* Képgaléria. A hozzáférést az Edge Function és a meglévő session-adatbázis ellenőrzi. */
+const PHOTO_API=new URL("/functions/v1/papa-photos",PAPA_API).href;
+let photoState={num:null,alias:"",view:"gallery"},photoBlob=null,photoPreview="",photoGeneration=0;
+const pBtn=(label,action,cls="",id="")=>'<button type="button" class="c-button '+cls+'" data-photo-action="'+esc(action)+'"'+(id?' data-photo-id="'+esc(id)+'"':"")+'>'+esc(label)+'</button>';
+const photoStatuses={pending:"Jóváhagyásra vár",approved:"Közzétéve",uploading:"Félbeszakadt feltöltés",removing:"Törlés folyamatban",removed:"Eltávolítva"};
+const photoKB=n=>Math.round(Number(n)/1000)+" KB";
+function photoURL(x){try{const u=new URL(x);return u.protocol==="https:"&&u.origin===new URL(PAPA_API).origin&&u.pathname.startsWith("/storage/v1/object/sign/papa-photos/")?u.href:""}catch{return ""}}
+async function photoRpc(action,data={}){
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
+ try{const res=await fetch(PHOTO_API,{method:"POST",headers:{"apikey":PAPA_KEY,"Content-Type":"application/json"},body:JSON.stringify({action,token:sessionToken,data}),signal:controller.signal});
+ let r;try{r=await res.json()}catch{throw Error("A fotószerver nem elérhető.")}
+ if(!res.ok||!r.ok)throw Error(r.error||r.message||"A fotófunkció még nincs telepítve.");return r
+ }catch(e){if(e.name==="AbortError")throw Error("A fotószerver nem válaszolt.");throw e}finally{clearTimeout(timer)}
+}
+function cleanupPhotoPreview(){photoGeneration++;photoBlob=null;if(photoPreview)URL.revokeObjectURL(photoPreview);photoPreview=""}
+function photoCard(item,admin=false,queue=false){
+ const u=photoURL(item.url),title=item.caption||"Fénykép",info=[item.photo_year,item.historic_name,item.username].filter(Boolean).map(esc).join(" · ");
+ return '<article class="photo-card">'+(u?'<button type="button" class="photo-image-button" data-photo-action="zoom" data-photo-id="'+esc(item.id)+'"><img loading="lazy" decoding="async" src="'+esc(u)+'" alt="'+esc(title)+'" /></button>':'<div class="photo-empty">A kép nem érhető el.</div>')+'<div class="photo-card-text">'+(queue?'<strong>'+esc(item.venue_name||"")+'</strong>':"")+'<div>'+esc(title)+'</div>'+(info?'<small>'+info+'</small>':"")+(item.state!=="approved"?'<span class="photo-tag">'+esc(photoStatuses[item.state]||item.state)+'</span>':"")+(admin?'<div class="c-row">'+(item.state==="pending"&&!item.archived?pBtn("Jóváhagyás","approve","c-primary",item.id):"")+pBtn(item.state==="approved"?"Törlés":"Elutasítás / törlés","remove","c-danger",item.id)+'</div>':"")+'</div></article>'
+}
+let photoItems=[];
+async function photoGallery(num,alias=""){
+ cleanupPhotoPreview();const v=VENUES.find(x=>x.num===num);if(!v)return;photoState={num,alias,view:"gallery"};
+ const seq=openC("Fotók · "+v.name,'<div class="c-muted">Képgaléria betöltése…</div>');
+ try{const r=await photoRpc("gallery",{num});if(seq!==modalSeq)return;
+ photoItems=r.items||[];const items=alias?photoItems.filter(x=>x.historic_name===alias):photoItems;
+ body.innerHTML='<div class="c-row">'+(alias?pBtn("Összes fotó","all"):"")+(account||onlineReady?pBtn(account?"Fotó hozzáadása":"Belépés és fotó hozzáadása","upload-form","c-primary"):"")+'</div>'+(alias?'<div class="c-muted">Korábbi elnevezés: <strong>'+esc(alias)+'</strong></div>':"")+
+ '<div class="c-muted">'+items.length+' kép'+(r.signedIn&&items.some(x=>x.state==="pending")?' · saját / adminisztrátori függő képekkel együtt':'')+'</div>'+
+ (items.length?'<div class="photo-grid">'+items.map(x=>photoCard(x,r.admin)).join("")+'</div>':'<div class="photo-empty">Még nincs itt fénykép.</div>');
+ }catch(e){if(seq===modalSeq){body.innerHTML='<div class="c-error">'+esc(e.message)+'</div>'+pBtn("Újrapróbálkozás","back-gallery")}}
+}
+async function photoQueue(){
+ cleanupPhotoPreview();photoState={num:null,alias:"",view:"queue"};const seq=openC("Képek jóváhagyása",'<div class="c-muted">Betöltés…</div>');
+ try{const r=await photoRpc("queue");if(seq!==modalSeq)return;photoItems=r.items||[];
+ const mb=(Number(r.bytes)/1e6).toFixed(1),percent=Math.min(100,(Number(r.bytes)/Number(r.limit))*100);
+ body.innerHTML=pBtn("Vissza","home")+'<div class="c-card"><strong>Fotótár: '+esc(mb)+' MB / 700 MB</strong><progress class="photo-progress" max="100" value="'+percent+'"></progress><small>'+esc(r.count)+' tárolt vagy lefoglalt kép · alkalmazáson belüli keret</small></div>'+
+ (photoItems.length?'<div class="photo-grid">'+photoItems.map(x=>photoCard(x,true,true)).join("")+'</div>':'<div class="photo-empty">Nincs elbírálásra váró kép.</div>');
+ }catch(e){if(seq===modalSeq)msg(e.message)}
+}
+async function photoMine(){cleanupPhotoPreview();photoState={num:null,alias:"",view:"mine"};const seq=openC("Saját fotóim",'<div class="c-muted">Betöltés…</div>');try{const r=await photoRpc("mine");if(seq!==modalSeq)return;body.innerHTML=pBtn("Vissza","home")+(r.items.length?r.items.map(p=>'<div class="c-card"><strong>'+esc(p.venue_name)+'</strong><span>'+esc(p.caption||"Fotó")+'</span><small>'+esc(photoStatuses[p.state]||p.state)+'</small></div>').join(""):'<div class="photo-empty">Még nem küldtél be képet.</div>')}catch(e){if(seq===modalSeq)msg(e.message)}}
+async function decodePhoto(file){
+ if(window.createImageBitmap){try{return await createImageBitmap(file)}catch{}}
+ const obj=URL.createObjectURL(file);try{const im=new Image();im.src=obj;await im.decode();return im}finally{URL.revokeObjectURL(obj)}
+}
+async function compressPhoto(file){
+ if(!file||file.size>25000000)throw Error("Legfeljebb 25 MB-os eredeti kép választható.");
+ const img=await decodePhoto(file);try{
+ const iw=img.width,ih=img.height;if(!iw||!ih||iw*ih>90000000)throw Error("Túl nagy vagy hibás kép.");
+ let scale=Math.min(1,1600/Math.max(iw,ih)),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");if(!ctx)throw Error("A képátalakítás nem érhető el.");
+ for(let step=0;step<7;step++){canvas.width=Math.max(1,Math.round(iw*scale));canvas.height=Math.max(1,Math.round(ih*scale));ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(img,0,0,canvas.width,canvas.height);
+ for(const q of [.83,.72,.61,.50]){const b=await new Promise(r=>canvas.toBlob(r,"image/webp",q));if(!b||b.type!=="image/webp")throw Error("A böngésző nem támogatja a WebP képmentést.");if(b.size<=250000||(step===6&&b.size<=350000))return b}
+ scale*=.78}
+ throw Error("A kép nem tömöríthető a megadott méretre.");
+ }finally{if(typeof img.close==="function")img.close()}
+}
+const blobBase64=blob=>new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=()=>reject(Error("A kép nem olvasható."));reader.readAsDataURL(blob)});
+function photoUploadForm(num,alias=""){
+ if(!account){locked(()=>photoUploadForm(num,alias));return}
+ cleanupPhotoPreview();const v=VENUES.find(x=>x.num===num);if(!v)return;photoState={num,alias,view:"gallery"};
+ const opts=[["","Nincs korszakhoz rendelve"],...[v.name,...names(v)].map(x=>[x,x])];
+ const seq=openC("Fotó hozzáadása · "+v.name,'<form id="photo-upload-form" class="grid gap-3">'+
+ '<label>Fénykép<input id="photo-file" type="file" accept="image/*" required></label><div class="photo-preview" id="photo-preview" hidden></div><div class="c-muted" id="photo-compress-info">Automatikus WebP tömörítés, hosszabbik oldal legfeljebb 1600 px.</div>'+
+ cLabel("Készítés éve (opcionális)",cInput("photo-year","","number",'min="1800" max="'+new Date().getFullYear()+'" step="1"'))+
+ cLabel("Elnevezés a kép készítésekor",cSelect("photo-alias",opts,alias))+
+ cLabel("Képleírás / forrás (opcionális)",'<textarea id="photo-caption" maxlength="500" rows="3" placeholder="Például: 2003-ban készült, saját fotó"></textarea>')+
+ '<label class="photo-consent"><input type="checkbox" required> Jogosult vagyok a kép közzétételére.</label><div class="c-muted">A képet az adminisztrátor hagyja jóvá. Helyszínenként 10 kép lehet. A beküldő neve a jóváhagyott kép mellett megjelenik.</div><button id="photo-send" type="submit" class="c-button c-primary" disabled>Fotó beküldése</button>'+pBtn("Mégse","back-gallery")+'</form>');
+ $("photo-file").onchange=async e=>{cleanupPhotoPreview();const generation=photoGeneration,preview=$("photo-preview"),info=$("photo-compress-info"),send=$("photo-send");send.disabled=true;preview.hidden=true;preview.innerHTML="";info.textContent="Kép tömörítése…";
+ try{const f=e.target.files[0];if(!f){info.textContent="Válassz fotót.";return}const result=await compressPhoto(f);if(seq!==modalSeq||generation!==photoGeneration||!dlg.open)return;photoBlob=result;photoPreview=URL.createObjectURL(photoBlob);preview.innerHTML='<img src="'+esc(photoPreview)+'" alt="Feltöltés előnézete">';preview.hidden=false;info.textContent=photoKB(f.size)+" → "+photoKB(photoBlob.size)+" (WebP, eredeti metaadatok nélkül)";send.disabled=false}catch(err){if(seq===modalSeq&&generation===photoGeneration)info.textContent=err.message||"Nem sikerült a kép konvertálása."}
+ };
+ $("photo-upload-form").onsubmit=e=>{e.preventDefault();const send=$("photo-send"),blob=photoBlob;if(!blob)return;busy(send,async()=>{const year=$("photo-year").value,caption=$("photo-caption").value,historic_name=$("photo-alias").value,image=await blobBase64(blob);if(seq!==modalSeq||!dlg.open)return;await photoRpc("upload",{num,year,caption,historic_name,image});cleanupPhotoPreview();if(seq===modalSeq){await photoGallery(num,alias);msg("A fénykép beérkezett, jóváhagyásra vár.",false)}})}
+}
+async function photoZoom(id){const item=photoItems.find(x=>x.id===id);if(!item)return;const u=photoURL(item.url);if(!u)return;
+ openC(item.caption||"Fénykép",'<img class="photo-full" src="'+esc(u)+'" alt="'+esc(item.caption||"Fénykép")+'"><div class="c-muted">'+[item.photo_year,item.historic_name,item.username].filter(Boolean).map(esc).join(" · ")+'</div>'+pBtn("Vissza","back-view"));
+}
+body.addEventListener("click",e=>{const b=e.target.closest("[data-photo-action]");if(!b)return;const action=b.dataset.photoAction,id=b.dataset.photoId;
+ busy(b,async()=>{
+  if(action==="home")return homeView();
+  if(action==="place-gallery")return photoGallery(body.dataset.communityVenueId);
+  if(action==="all")return photoGallery(photoState.num);
+  if(action==="back-gallery")return photoGallery(photoState.num,photoState.alias);
+  if(action==="back-view")return photoState.view==="queue"?photoQueue():photoGallery(photoState.num,photoState.alias);
+  if(action==="upload-form")return photoUploadForm(photoState.num,photoState.alias);
+  if(action==="zoom")return photoZoom(id);
+  if(action==="approve"||action==="remove"){if(action==="remove"&&!confirm("Biztosan eltávolítod a képet?"))return;await photoRpc(action,{id});if(photoState.view==="queue")await photoQueue();else await photoGallery(photoState.num,photoState.alias);msg(action==="approve"?"A kép nyilvánossá vált.":"A képet eltávolítottuk.",false)}
+ });
+});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-photo-venue]");if(b){e.preventDefault();e.stopPropagation();photoGallery(b.dataset.photoVenue)}});
+$("history-photos").onclick=()=>{if(historyFocus){const {v,selectedName}=historyFocus;closeHistory();photoGallery(v.num,selectedName||"")}};
+dlg.addEventListener("close",cleanupPhotoPreview);
 
 </script>
 </body>
