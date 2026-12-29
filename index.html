@@ -944,6 +944,20 @@ svg.leaflet-image-layer.leaflet-interactive path {
 #map-pick-banner button{font-weight:bold;color:#bfdbfe;margin-left:10px}
 @media(max-width:500px){#community-dialog .c-grid{grid-template-columns:1fr}#community-dialog .c-body{padding:12px}#community-dialog .c-head{padding:12px}#community-header-btn{max-width:105px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 </style>
+<style>
+#c-keep-old-name[hidden],#c-keep-old-help[hidden]{display:none!important}
+.has-history{position:relative;outline:2px solid #fbbf24;outline-offset:1px}
+.marker-history-count{position:absolute;top:-9px;right:-11px;min-width:19px;height:17px;border-radius:10px;padding:0 4px;display:grid;place-items:center;background:#fbbf24;border:1.5px solid white;color:#0f172a;font-size:10px;line-height:1;font-weight:800;box-shadow:0 1px 5px #0006;white-space:nowrap;pointer-events:none}
+.history-root .history-circle{background:var(--root-color,#0f172a);font-size:clamp(15px,2vw,23px)}
+.history-node:not(.history-root) .history-circle{background:#334155}
+.history-node.history-chosen .history-circle{background:#b45309;border-color:#fbbf24}
+.history-node:focus-visible .history-circle{outline:3px solid #fbbf24;outline-offset:3px}
+.history-name{max-width:152px;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:4}
+.history-root .history-name{max-width:170px}
+.history-line{height:2px;background:#f8fafc;box-shadow:0 1px 6px #000b}
+#history-page{font-size:11px;align-self:center;white-space:nowrap}
+@media(max-width:720px),(max-height:610px){.history-node .history-circle{width:37px;height:37px;font-size:16px;border-width:2px}.history-root .history-circle{width:44px;height:44px}.history-name,.history-root .history-name{font-size:10px;min-width:76px;max-width:102px;padding:4px 5px}.history-node .history-role{font-size:8px}#history-footer{font-size:10px;bottom:8px}}
+</style>
 </head>
 <body>
 <dialog id="community-dialog" aria-labelledby="community-title">
@@ -1109,7 +1123,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <div id="history-overlay" class="hidden" aria-label="Korábbi helynevek">
       <div id="history-shade"></div><div id="history-spider"></div>
       <div id="history-info"><div><h3 id="history-title"></h3><p id="history-subtitle"></p></div><div id="history-pages" class="hidden history-info-actions"><button id="history-prev" type="button">‹</button><span id="history-page"></span><button id="history-next" type="button">›</button></div><div class="history-info-actions"><button type="button" id="history-close" aria-label="Bezárás">✕</button></div></div>
-      <div id="history-footer">A régi nevek azonos térképi helyszínhez tartoznak. Bezárás: kattints a háttérre vagy nyomj Esc-et.</div>
+      <div id="history-footer">A régi nevek ugyanahhoz a helyszínhez tartoznak. Középső jelölő: adatlap. Bezárás: háttér vagy Esc.</div>
     </div>
 
     <!-- Térkép állapot sáv -->
@@ -1142,7 +1156,7 @@ const LOCAL_MAP_DATA={"type":"FeatureCollection","features":[{"type":"Feature","
 const CATEGORIES={pub:{label:"Kocsmák & Bárok",color:"#2563eb"},restaurant:{label:"Éttermek",color:"#dc2626"},fastfood:{label:"Gyorséttermek",color:"#ea580c"},cafe:{label:"Kávézók & Fagyi",color:"#db2777"},sport:{label:"Sport & Egyéb",color:"#16a34a"},club:{label:"Diszkók & Klubok",color:"#7c3aed"},buffet:{label:"Büfék",color:"#b45309"},uncertain:{label:"✝ Bezárt / Megszűnt",color:"#0f172a"}};
 const $=id=>document.getElementById(id),esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])),norm=x=>String(x??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim();
 const activeCategories=new Set(Object.keys(CATEGORIES));const rowCache=new Map();
-let map=null,markersLayer=null,baseLayers={},activeBase=null,settings={},markerSize=30,alcoholFilter="all",after20Filter="all",searchQuery="",selectedNum=null,historyFocus=null,historyHoverTimer=null,catClick=null,layerErrors=0;
+let map=null,markersLayer=null,baseLayers={},activeBase=null,settings={},markerSize=30,alcoholFilter="all",after20Filter="all",searchQuery="",selectedNum=null,historyFocus=null,historyHoverTimer=null,historyHoverUntil=0,catClick=null,layerErrors=0;
 const KEY="papa_public_view_v1";
 try{settings=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){}
 function saveSettings(){try{localStorage.setItem(KEY,JSON.stringify(settings))}catch(e){}}
@@ -1165,8 +1179,8 @@ function renderCategoryFilters(){
    b.onclick=()=>{let now=Date.now();if(catClick?.id===id&&now-catClick.at<430){activeCategories.clear();activeCategories.add(id);catClick=null}else{catClick={id,at:now};activeCategories.has(id)?activeCategories.delete(id):activeCategories.add(id)}renderCategoryFilters();updateView()};el.appendChild(b);
  });
 }
-function createMarkerIcon(v){const cat=CATEGORIES[v.category];return L.divIcon({className:"",html:'<div class="custom-marker-icon" style="background-color:'+cat.color+'">'+(v.category==="uncertain"?"✝":esc(v.num))+'</div>',iconSize:[markerSize,markerSize],iconAnchor:[markerSize/2,markerSize/2],popupAnchor:[0,-markerSize/2-1]})}
-function badges(v){return '<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">'+esc(CATEGORIES[v.category].label)+'</span>'+(v.alcoholStatus==="yes"?'<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">🍺 Alkohol</span>':"")+(v.lateStatus==="yes"?'<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">🌙 22:00+</span>':"")+(v.category==="uncertain"&&names(v).length?'<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">+'+names(v).length+' korábbi név</span>':"")}
+function createMarkerIcon(v){const cat=CATEGORIES[v.category],count=names(v).length;return L.divIcon({className:"",html:'<div class="custom-marker-icon'+(count?' has-history':'')+'" style="background-color:'+cat.color+'">'+(v.category==="uncertain"?"✝":esc(v.num))+(count?'<span class="marker-history-count" aria-hidden="true">+'+count+'</span>':'')+'</div>',iconSize:[markerSize,markerSize],iconAnchor:[markerSize/2,markerSize/2],popupAnchor:[0,-markerSize/2-1]})}
+function badges(v){return '<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">'+esc(CATEGORIES[v.category].label)+'</span>'+(v.alcoholStatus==="yes"?'<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">🍺 Alkohol</span>':"")+(v.lateStatus==="yes"?'<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">🌙 22:00+</span>':"")+(names(v).length?'<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">+'+names(v).length+' korábbi név</span>':"")}
 function createPopupHtml(v){
  let html='<div class="text-slate-800"><div class="flex flex-wrap gap-1.5 mb-2">'+badges(v)+'</div><h3 class="text-sm font-bold text-slate-900 leading-snug">'+esc(v.name)+'</h3><p class="text-xs text-slate-600 mt-0.5">'+esc(v.address&&v.address!=="-"?v.address:"Cím nincs rögzítve")+'</p>';
  if(v.opened||v.closedYear)html+='<p class="text-[11px] text-slate-500 mt-1">Működés: '+esc(v.opened||"?")+' – '+esc(v.closedYear||"?")+'</p>';
@@ -1174,7 +1188,7 @@ function createPopupHtml(v){
  if(names(v).length)html+='<div class="mt-2 text-[11px] text-slate-700"><b>Korábbi elnevezések</b><ul class="list-disc ml-4 mt-1">'+names(v).map(n=>'<li>'+esc(n)+'</li>').join("")+'</ul></div>';
  if(v.note)html+='<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2 py-1 mt-1.5 whitespace-pre-wrap">'+esc(v.note)+'</p>';
  const url="https://www.google.com/maps/search/?api=1&query="+encodeURIComponent(v.lat+","+v.lng);
- html+='<div class="mt-3 flex flex-col gap-1.5">'+(v.category==="uncertain"&&names(v).length?'<button type="button" class="view-history w-full px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">Korábbi nevek megjelenítése</button>':"")+'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold no-underline">Google Térképen</a></div></div>';return html+communityPopup(v);
+ html+='<div class="mt-3 flex flex-col gap-1.5">'+(names(v).length?'<button type="button" class="view-history w-full px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold">Korábbi nevek megjelenítése</button>':"")+'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer" class="w-full inline-flex items-center justify-center px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold no-underline">Google Térképen</a></div></div>';return html+communityPopup(v);
 }
 function selectVenue(id,scroll=false){selectedNum=id;for(let [n,e] of rowCache)e.row.classList.toggle("venue-selected",id===n);if(scroll&&window.innerWidth>=768&&rowCache.has(id))rowCache.get(id).row.scrollIntoView({block:"nearest",behavior:"smooth"})}
 function updateView(){
@@ -1188,13 +1202,13 @@ function updateView(){
  a.forEach(v=>{
  let entry=rowCache.get(v.num);
  if(!entry){
-  const marker=L.marker([v.lat,v.lng],{icon:createMarkerIcon(v),title:v.name}).addTo(markersLayer);marker.bindPopup(createPopupHtml(v),{maxWidth:280});marker.bindTooltip(esc(v.name));
+  const marker=L.marker([v.lat,v.lng],{icon:createMarkerIcon(v),title:v.name+(names(v).length?" · "+names(v).length+" korábbi név":"")}).addTo(markersLayer);marker.bindPopup(createPopupHtml(v),{maxWidth:280});marker.bindTooltip(esc(v.name)+(names(v).length?'<br><small>+'+names(v).length+' korábbi név</small>':""));
   marker.on("popupopen",e=>e.popup.getElement()?.querySelector(".view-history")?.addEventListener("click",()=>openHistory(v,true)));
-  marker.on("click",()=>{selectVenue(v.num,true);if(v.category==="uncertain"&&names(v).length)openHistory(v,false)});
-  if(v.category==="uncertain"&&names(v).length){marker.on("mouseover",()=>{if(!historyFocus){clearTimeout(historyHoverTimer);historyHoverTimer=setTimeout(()=>openHistory(v,false),240)}});marker.on("mouseout",()=>clearTimeout(historyHoverTimer))}
+  marker.on("click",()=>{selectVenue(v.num,true);if(names(v).length)openHistory(v,false,true)});
+  if(names(v).length){marker.on("mouseover",()=>{if(!historyFocus&&!map._popup?.isOpen()&&Date.now()>=historyHoverUntil&&matchMedia("(hover: hover) and (pointer: fine)").matches&&!pick){clearTimeout(historyHoverTimer);historyHoverTimer=setTimeout(()=>openHistory(v,false,false),300)}});marker.on("mouseout",()=>clearTimeout(historyHoverTimer))}
   const row=document.createElement("button");row.type="button";row.dataset.venue=v.num;row.className="w-full p-2.5 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200/80 transition flex items-start gap-2.5 shadow-sm text-left group";
   row.innerHTML='<span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" style="background-color:'+CATEGORIES[v.category].color+'">'+(v.category==="uncertain"?"✝":esc(v.num))+'</span><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-900 group-hover:text-blue-700">'+esc(v.name)+'</div><div class="text-[11px] text-slate-500 mt-0.5">'+esc(v.address&&v.address!=="-"?v.address:"")+'</div><div class="mt-1 flex items-center gap-1 flex-wrap">'+badges(v)+'</div></div>';
-  row.onclick=()=>{selectVenue(v.num);closeMobileSidebar();if(v.category==="uncertain"&&names(v).length)openHistory(v,true);else{map.flyTo([v.lat,v.lng],Math.max(map.getZoom(),16),{duration:.5});setTimeout(()=>marker.openPopup(),510)}};
+  row.onclick=()=>{selectVenue(v.num);closeMobileSidebar();if(names(v).length)openHistory(v,true);else{map.flyTo([v.lat,v.lng],Math.max(map.getZoom(),16),{duration:.5});setTimeout(()=>marker.openPopup(),510)}};
   entry={marker,row};rowCache.set(v.num,entry);
  }
  entry.row.classList.toggle("venue-selected",v.num===selectedNum);el.appendChild(entry.row);
@@ -1208,21 +1222,51 @@ function closeMobileSidebar(){$("sidebar").classList.remove("sidebar-open");$("s
 function setWidth(n){let w=Math.max(280,Math.min(Number(n)||340,Math.min(640,innerWidth-240)));document.documentElement.style.setProperty("--sidebar-width",w+"px");settings.width=w;safeInvalidate()}
 function addLine(parent,x,y,a,b){const line=document.createElement("div");line.className="history-line";Object.assign(line.style,{left:x+"px",top:y+"px",width:Math.hypot(a-x,b-y)+"px",transform:"rotate("+Math.atan2(b-y,a-x)+"rad)"});parent.append(line)}
 function historyNode(parent,x,y,name,role,root,index,top){
- const b=document.createElement("button");b.type="button";b.className="history-node"+(root?" history-root":"")+(top?" top-node":"");b.style.left=x+"px";b.style.top=y+"px";
- b.innerHTML='<span class="history-circle">'+(root?"✝":index+1)+'</span><span class="history-name">'+esc(name)+'<span class="history-role">'+esc(role)+'</span></span>';
- b.onclick=()=>{if(root){const id=historyFocus.v.num;closeHistory();rowCache.get(id)?.marker.openPopup()}else{$("history-title").textContent=name;$("history-subtitle").textContent="Korábbi elnevezés • "+historyFocus.v.name;}};parent.append(b)
+ const v=historyFocus.v,b=document.createElement("button");b.type="button";b.className="history-node"+(root?" history-root":"")+(top?" top-node":"");b.style.left=x+"px";b.style.top=y+"px";
+ b.title=root?"Hely adatlapja: "+name:name;b.setAttribute("aria-label",root?"Hely adatlapja: "+name:"Korábbi név: "+name);
+ if(root)b.style.setProperty("--root-color",CATEGORIES[v.category].color);
+ b.innerHTML='<span class="history-circle">'+(root?(v.category==="uncertain"?"✝":esc(v.num)):index+1)+'</span><span class="history-name">'+esc(name)+'<span class="history-role">'+esc(role)+'</span></span>';
+ b.setAttribute("aria-pressed","false");
+ b.onclick=()=>{if(root){const id=historyFocus.v.num;closeHistory();rowCache.get(id)?.marker.openPopup()}else{historyFocus.pinned=true;parent.querySelectorAll(".history-node").forEach(n=>{n.classList.toggle("history-chosen",n===b);n.setAttribute("aria-pressed",n===b?"true":"false")});$("history-title").textContent=name;$("history-subtitle").textContent="Korábbi elnevezés • "+v.name;}};parent.append(b)
 }
-function openHistory(v,center){if(!names(v).length||v.category!=="uncertain")return;clearTimeout(historyHoverTimer);map.closePopup();if(center){map.setView([v.lat,v.lng],Math.max(map.getZoom(),16),{animate:false});closeMobileSidebar()}historyFocus={v,page:0};selectVenue(v.num);$("history-overlay").classList.remove("hidden");for(let [id,e] of rowCache)e.row.classList.toggle("history-dim-row",id!==v.num);renderHistory()}
-function closeHistory(){clearTimeout(historyHoverTimer);if(!historyFocus)return;historyFocus=null;$("history-overlay").classList.add("hidden");$("history-spider").innerHTML="";for(let e of rowCache.values())e.row.classList.remove("history-dim-row")}
+function historyPageSize(w,h){return w<520||h<450?Math.max(1,Math.min(3,Math.floor(w/105))):w<720||h<610?3:6}
+function openHistory(v,center,pinned=true){
+ if(!names(v).length||!map||pick)return;
+ clearTimeout(historyHoverTimer);map.closePopup();rowCache.get(v.num)?.marker.closeTooltip();
+ if(center){map.setView([v.lat,v.lng],Math.max(map.getZoom(),16),{animate:false});closeMobileSidebar()}
+ historyFocus={v,page:0,pinned,pageSize:0};selectVenue(v.num);$("history-overlay").classList.remove("hidden");
+ for(let [id,e] of rowCache)e.row.classList.toggle("history-dim-row",id!==v.num);
+ renderHistory();
+}
+function closeHistory(){clearTimeout(historyHoverTimer);if(!historyFocus)return;historyFocus=null;historyHoverUntil=Date.now()+850;$("history-overlay").classList.add("hidden");$("history-spider").innerHTML="";for(let e of rowCache.values())e.row.classList.remove("history-dim-row")}
 function renderHistory(){
  if(!historyFocus)return;
- const {v,page}=historyFocus,all=names(v),show=all.slice(page*6,page*6+6),o=$("history-overlay"),el=$("history-spider"),w=o.clientWidth,h=o.clientHeight,p=map.latLngToContainerPoint([v.lat,v.lng]);
- if(!w||!h)return;let compact=w<600,r=Math.min(compact?92:145,Math.max(58,(w-128)/2),Math.max(58,(h-205)/2));
- let margin=Math.min(w/2,r+(compact?55:85)),x=Math.max(margin,Math.min(w-margin,p.x)),y=Math.max(Math.min(h-100,r+105),Math.min(h-112,p.y));
- el.innerHTML="";if(Math.hypot(p.x-x,p.y-y)>10)addLine(el,p.x,p.y,x,y);
- let ns=show.map((name,i)=>{let angles=show.length===1?[-90]:show.length===2?[-147,-33]:show.length===3?[-158,-90,-22]:null,a=(angles?angles[i]:-90+i*360/show.length)*Math.PI/180;return {name,i,x:Math.max(48,Math.min(w-48,x+r*Math.cos(a))),y:Math.max(90,Math.min(h-85,y+r*Math.sin(a)))}});
- ns.forEach(n=>addLine(el,x,y,n.x,n.y));historyNode(el,x,y,v.name,"Alaphely",true,0,false);ns.forEach(n=>historyNode(el,n.x,n.y,n.name,"Korábbi név",false,page*6+n.i,n.y<y-r*.8&&n.y>175));
- $("history-title").textContent=v.name+" · korábbi nevek";$("history-subtitle").textContent="1 alaphely + "+all.length+" korábbi név = "+(all.length+1)+" megszűnt egység";$("history-pages").classList.toggle("hidden",all.length<=6);$("history-page").textContent=(page+1)+"/"+Math.ceil(all.length/6);$("history-prev").disabled=page===0;$("history-next").disabled=(page+1)*6>=all.length;
+ const {v}=historyFocus,all=names(v),o=$("history-overlay"),el=$("history-spider"),w=o.clientWidth,h=o.clientHeight,p=map.latLngToContainerPoint([v.lat,v.lng]);
+ if(!w||!h)return;
+ const pageSize=historyPageSize(w,h);if(historyFocus.pageSize!==pageSize){const first=historyFocus.page*(historyFocus.pageSize||pageSize);historyFocus.pageSize=pageSize;historyFocus.page=Math.min(Math.floor(first/pageSize),Math.ceil(all.length/pageSize)-1)}
+ const page=historyFocus.page,show=all.slice(page*pageSize,page*pageSize+pageSize),compact=w<720||h<610;
+ let x,y,ns=[];const clamp=(n,lo,hi)=>lo>hi?(lo+hi)/2:Math.max(lo,Math.min(hi,n));
+ if(compact){
+   // Fan stays legible on a phone; horizontal spacing adapts to viewport.
+   const spacing=Math.min(155,(w-104)/Math.max(1,show.length-1)),half=(show.length-1)*spacing/2,margin=half+52;
+   x=clamp(p.x,margin,w-margin);
+   const upper=clamp(h*.36,104,Math.max(104,h-155));y=clamp(p.y,upper+Math.min(126,Math.max(67,h-upper-75)),h-88);
+   ns=show.map((name,i)=>({name,i,x:x+(i-(show.length-1)/2)*spacing,y:upper+(show.length===3&&i!==1?22:0),top:false}));
+ }else{
+   // Symmetrical fan: upper three and (if needed) lower three.
+   const dx=Math.min(172,(w-182)/2),dy=Math.min(140,(h-300)/2),margin=dx+88;
+   x=clamp(p.x,margin,w-margin);y=clamp(p.y,dy+135,h-dy-148);
+   const upper=Math.min(show.length,3),lower=show.length-upper;
+   ns=show.map((name,i)=>{const first=i<upper,count=first?upper:lower,j=first?i:i-upper;const offset=count===1?0:count===2?(j===0?-dx:dx):(j-1)*dx;return {name,i,x:x+offset,y:y+(first?-dy:dy)+(first&&count===3&&j!==1?20:0),top:first}});
+ }
+ el.innerHTML="";
+ if(Math.hypot(p.x-x,p.y-y)>10){addLine(el,p.x,p.y,x,y);el.lastElementChild.classList.add("anchor")}
+ ns.forEach(n=>addLine(el,x,y,n.x,n.y));
+ historyNode(el,x,y,v.name,v.category==="uncertain"?"Utolsó ismert név · Adatlap":"Jelenlegi név · Adatlap",true,0,false);
+ ns.forEach(n=>historyNode(el,n.x,n.y,n.name,"Korábbi név",false,page*pageSize+n.i,n.top));
+ $("history-title").textContent=v.name+" · korábbi nevek";
+ $("history-subtitle").textContent=v.category==="uncertain"?"1 alaphely + "+all.length+" korábbi név = "+(all.length+1)+" megszűnt egység":all.length+" korábbi elnevezés · azonos fizikai helyszín";
+ $("history-pages").classList.toggle("hidden",all.length<=pageSize);$("history-page").textContent=(page+1)+"/"+Math.ceil(all.length/pageSize);$("history-prev").disabled=page===0;$("history-next").disabled=(page+1)*pageSize>=all.length;
 }
 function activateLayer(layer){if(activeBase&&map.hasLayer(activeBase))map.removeLayer(activeBase);activeBase=layer;layerErrors=0;layer.addTo(map);if(layer===baseLayers["Pápai helyi utcatérkép (offline)"])showStatusBanner("Helyi utcatérkép – internet nélkül is használható.");else showStatusBanner("Térkép betöltése…")}
 function initMap(){
@@ -1254,8 +1298,8 @@ document.addEventListener("DOMContentLoaded",()=>{
  $("sort-venues").onchange=e=>{settings.sort=e.target.value;saveSettings();updateView()};$("extra-filters").ontoggle=e=>{settings.extraFilters=e.target.open;saveSettings()};
  $("marker-size-input").oninput=e=>{markerSize=Number(e.target.value);document.documentElement.style.setProperty("--marker-size",markerSize+"px");settings.markerSize=markerSize;for(let [id,entry]of rowCache){let v=VENUES.find(v=>v.num===id);entry.marker.setIcon(createMarkerIcon(v))}saveSettings()};
  const resize=$("sidebar-resize");resize.onpointerdown=e=>{if(e.button!==0)return;resize.setPointerCapture(e.pointerId);document.body.style.userSelect="none";resize.onpointermove=x=>setWidth(x.clientX);resize.onpointerup=resize.onpointercancel=()=>{resize.onpointermove=null;document.body.style.userSelect="";saveSettings()}};resize.onkeydown=e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();setWidth((settings.width||340)+(e.key==="ArrowRight"?20:-20));saveSettings()}};
- $("history-shade").onclick=closeHistory;$("history-close").onclick=closeHistory;$("history-prev").onclick=()=>{if(historyFocus&&historyFocus.page>0){historyFocus.page--;renderHistory()}};$("history-next").onclick=()=>{if(historyFocus&&(historyFocus.page+1)*6<names(historyFocus.v).length){historyFocus.page++;renderHistory()}};
- $("history-overlay").onpointerleave=e=>{if(e.pointerType==="mouse")closeHistory()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHistory()});window.addEventListener("resize",()=>{safeInvalidate();if(innerWidth>=768)setWidth(settings.width||340)});
+ $("history-shade").onclick=closeHistory;$("history-close").onclick=closeHistory;$("history-prev").onclick=()=>{if(historyFocus&&historyFocus.page>0){historyFocus.pinned=true;historyFocus.page--;renderHistory()}};$("history-next").onclick=()=>{if(historyFocus&&(historyFocus.page+1)*historyFocus.pageSize<names(historyFocus.v).length){historyFocus.pinned=true;historyFocus.page++;renderHistory()}};
+ $("history-overlay").onpointerleave=e=>{if(e.pointerType==="mouse"&&historyFocus&&!historyFocus.pinned)closeHistory()};document.addEventListener("keydown",e=>{if(e.key==="Escape")closeHistory()});window.addEventListener("resize",()=>{safeInvalidate();if(innerWidth>=768)setWidth(settings.width||340)});
  $("public-updated").textContent=PUBLIC_META.date?"Közzétéve: "+PUBLIC_META.date:"";
 });
 
@@ -1325,7 +1369,14 @@ function editView(v,admin=false,draft=null){
  const a=draft||v||{name:"",category:"pub",address:"",lat:47.33,lng:17.468,formerNames:[],alcoholStatus:"unknown",lateStatus:"unknown"};
  const cats=Object.entries(CATEGORIES).map(([k,c])=>[k,c.label]);
  const status=[["unknown","Nem ismert"],["yes","Igen"],["no","Nem"]];
- openC(v?(admin?"Hely szerkesztése":"Javaslat küldése"):(admin?"Új helyszín":"Új helyszín javaslata"),'<div class="c-muted">'+(admin?"A mentés közvetlenül módosítja a nyilvántartást.":"Csak a javítandó adatot írd át, vagy írj észrevételt az indoklásba. Jóváhagyás után jelenik meg.")+'</div><form id="c-edit-form" class="grid gap-3">'+cLabel("Hely neve",cInput("c-name",a.name,"text",'required maxlength="180"'))+'<div class="c-grid">'+cLabel("Kategória / állapot",cSelect("c-category",cats,a.category))+cLabel("Cím",cInput("c-address",a.address,"text",'maxlength="250"'))+cLabel("Szélesség (lat)",cInput("c-lat",a.lat,"number",'required step="any" min="47.15" max="47.55"'))+cLabel("Hosszúság (lng)",cInput("c-lng",a.lng,"number",'required step="any" min="17.2" max="17.75"'))+'</div>'+cButton("Pontos hely kijelölése a térképen","pick")+'<div class="c-grid">'+cLabel("Alkoholfogyasztás",cSelect("c-alcohol",status,a.alcoholStatus))+cLabel("Nyitva 22 óra után",cSelect("c-late",status,a.lateStatus))+cLabel("Megnyitás éve",cInput("c-opened",a.opened,"text",'maxlength="30"'))+cLabel("Bezárás éve",cInput("c-closed",a.closedYear,"text",'maxlength="30"'))+'</div>'+cLabel("Eredeti kategória (megszűnt hely)",cSelect("c-former-cat",[["","Nem ismert"],...cats],a.formerCategory||""))+cLabel("Korábbi nevek (soronként egy)",'<textarea id="c-former" rows="3">'+esc((a.formerNames||[]).join("\n"))+'</textarea>')+cLabel("Nyilvános megjegyzés",'<textarea id="c-note" maxlength="1000">'+esc(a.note||"")+'</textarea>')+(!admin?cLabel("Indoklás az adminisztrátornak",'<textarea id="c-reason" maxlength="1000">'+esc(a._reason||"")+'</textarea>'):"")+'<button class="c-button c-primary" type="submit">'+(admin?"Mentés":"Javaslat beküldése")+'</button></form>');
+ openC(v?(admin?"Hely szerkesztése":"Javaslat küldése"):(admin?"Új helyszín":"Új helyszín javaslata"),'<div class="c-muted">'+(admin?"A mentés közvetlenül módosítja a nyilvántartást.":"Csak a javítandó adatot írd át, vagy írj észrevételt az indoklásba. Jóváhagyás után jelenik meg.")+'</div><form id="c-edit-form" class="grid gap-3">'+cLabel("Hely neve",cInput("c-name",a.name,"text",'required maxlength="180"'))+'<div class="c-grid">'+cLabel("Kategória / állapot",cSelect("c-category",cats,a.category))+cLabel("Cím",cInput("c-address",a.address,"text",'maxlength="250"'))+cLabel("Szélesség (lat)",cInput("c-lat",a.lat,"number",'required step="any" min="47.15" max="47.55"'))+cLabel("Hosszúság (lng)",cInput("c-lng",a.lng,"number",'required step="any" min="17.2" max="17.75"'))+'</div>'+cButton("Pontos hely kijelölése a térképen","pick")+'<div class="c-grid">'+cLabel("Alkoholfogyasztás",cSelect("c-alcohol",status,a.alcoholStatus))+cLabel("Nyitva 22 óra után",cSelect("c-late",status,a.lateStatus))+cLabel("Megnyitás éve",cInput("c-opened",a.opened,"text",'maxlength="30"'))+cLabel("Bezárás éve",cInput("c-closed",a.closedYear,"text",'maxlength="30"'))+'</div>'+cLabel("Eredeti kategória (megszűnt hely)",cSelect("c-former-cat",[["","Nem ismert"],...cats],a.formerCategory||""))+cLabel("Korábbi nevek (soronként egy)",'<textarea id="c-former" rows="3">'+esc((a.formerNames||[]).join("\n"))+'</textarea>')+(v?'<button type="button" class="c-button" id="c-keep-old-name" hidden>Az előző név hozzáadása a korábbi nevekhez</button><div class="c-muted" id="c-keep-old-help" hidden>Valódi átnevezés esetén használd, egyszerű elírás javításakor ne.</div>':"")+cLabel("Nyilvános megjegyzés",'<textarea id="c-note" maxlength="1000">'+esc(a.note||"")+'</textarea>')+(!admin?cLabel("Indoklás az adminisztrátornak",'<textarea id="c-reason" maxlength="1000">'+esc(a._reason||"")+'</textarea>'):"")+'<button class="c-button c-primary" type="submit">'+(admin?"Mentés":"Javaslat beküldése")+'</button></form>');
+ if(v){
+  const keep=$("c-keep-old-name"),help=$("c-keep-old-help"),field=$("c-former"),name=$("c-name");
+  const oldAdded=()=>field.value.split("\n").some(x=>norm(x)===norm(v.name));
+  const syncKeep=()=>{const show=norm(name.value)!==norm(v.name)&&!!name.value.trim()&&!oldAdded();keep.hidden=!show;help.hidden=!show};
+  name.addEventListener("input",syncKeep);field.addEventListener("input",syncKeep);
+  keep.onclick=()=>{if(!oldAdded())field.value=[field.value.trim(),v.name].filter(Boolean).join("\n");syncKeep()};syncKeep();
+ }
  const read=()=>({name:$("c-name").value,category:$("c-category").value,address:$("c-address").value,lat:Number($("c-lat").value),lng:Number($("c-lng").value),alcoholStatus:$("c-alcohol").value,lateStatus:$("c-late").value,opened:$("c-opened").value,closedYear:$("c-closed").value,formerCategory:$("c-former-cat").value,formerNames:$("c-former").value.split("\n").map(x=>x.trim()).filter(Boolean),note:$("c-note").value,_reason:$("c-reason")?.value||""});
  body.querySelector('[data-c-action="pick"]').onclick=()=>{const a=read();pick={v,admin,draft:a};dlg.close();closeMobileSidebar();closeHistory();map.closePopup();if(Number.isFinite(a.lat)&&Number.isFinite(a.lng))map.setView([a.lat,a.lng],Math.max(map.getZoom(),16));$("map-pick-banner").hidden=false;map.getContainer().style.cursor="crosshair"};
  $("c-edit-form").onsubmit=e=>{e.preventDefault();busy(e.currentTarget.querySelector('button[type="submit"]'),async()=>{const a=read();await rpc(admin?"admin_save":"suggest",{num:v?.num||"",revision:v?._revision,venue:a,reason:a._reason});if(admin)await refreshData();openC("Sikeres mentés",'<div class="c-success">'+(admin?"A változás mentve az online nyilvántartásba.":"A javaslat beérkezett, jóváhagyásra vár.")+'</div>'+cButton("Közösség","home","c-primary"))})};
