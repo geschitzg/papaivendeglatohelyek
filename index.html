@@ -1282,11 +1282,11 @@ function updateView(){
  if(!entry){
   const marker=L.marker([v.lat,v.lng],{icon:createMarkerIcon(v),title:v.name+(names(v).length?" · "+names(v).length+" korábbi név":"")}).addTo(markersLayer);bindVenueCard(marker,v);marker.bindTooltip(esc(v.name)+(names(v).length?'<br><small>+'+names(v).length+' korábbi név</small>':""));
 
-  marker.on("click",()=>{selectVenue(v.num,true);if(names(v).length)openHistory(v,false,true)});
-  if(names(v).length){marker.on("mouseover",ev=>{if(ev.originalEvent?.target?.closest?.("[data-gallery-num]"))return;if(!historyFocus&&!map._popup?.isOpen()&&Date.now()>=historyHoverUntil&&matchMedia("(hover: hover) and (pointer: fine)").matches&&!pick){clearTimeout(historyHoverTimer);historyHoverTimer=setTimeout(()=>openHistory(v,false,false),300)}});marker.on("mouseout",()=>clearTimeout(historyHoverTimer))}
+  marker.on("click",()=>{clearTimeout(historyHoverTimer);selectVenue(v.num,true)});
+  if(names(v).length){marker.on("mouseover",ev=>{if(ev.originalEvent?.target?.closest?.("[data-gallery-num]"))return;if(!historyFocus&&!map._popup?.isOpen()&&Date.now()>=historyHoverUntil&&matchMedia("(hover: hover) and (pointer: fine)").matches&&!pick){clearTimeout(historyHoverTimer);historyHoverTimer=setTimeout(()=>{if(!currentCard&&!pick&&!dlg.open&&!historyFocus)openHistory(v,false,false)},450)}});marker.on("mouseout",()=>clearTimeout(historyHoverTimer))}
   const row=document.createElement("button");row.type="button";row.dataset.venue=v.num;row.className="w-full p-2.5 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200/80 transition flex items-start gap-2.5 shadow-sm text-left group";
   row.innerHTML='<span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" style="background-color:'+CATEGORIES[v.category].color+'">'+(v.category==="uncertain"?"✝":esc(v.num))+'</span><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-900 group-hover:text-blue-700">'+esc(v.name)+'</div><div class="text-[11px] text-slate-500 mt-0.5">'+esc(v.address&&v.address!=="-"?v.address:"")+'</div><div class="mt-1 flex items-center gap-1 flex-wrap">'+badges(v)+'</div></div>';
-  paintPhotoRow(row,v);row.onclick=()=>{selectVenue(v.num);closeMobileSidebar();if(names(v).length)openHistory(v,true);else{map.flyTo([v.lat,v.lng],Math.max(map.getZoom(),16),{duration:.5});setTimeout(()=>marker.openPopup(),510)}};
+  paintPhotoRow(row,v);row.onclick=()=>{selectVenue(v.num);closeMobileSidebar();closeHistory();{map.flyTo([v.lat,v.lng],Math.max(map.getZoom(),16),{duration:.5});setTimeout(()=>{if(selectedNum===v.num&&rowCache.get(v.num)?.marker===marker&&!historyFocus&&!dlg.open)marker.openPopup()},510)}};
   entry={marker,row};rowCache.set(v.num,entry);
  }
  entry.row.classList.toggle("venue-selected",v.num===selectedNum);el.appendChild(entry.row);
@@ -1412,7 +1412,7 @@ function openC(title,html){modalSeq++;$("community-title").textContent=title;bod
 function msg(text,error=true){let p=$("community-message");if(!p){p=document.createElement("div");p.id="community-message";body.prepend(p)}p.className=error?"c-error":"c-success";p.textContent=text}
 function offlineText(){return '<div class="c-error">A közösségi adatbázis nem elérhető. A térkép mentett adatai továbbra is böngészhetők. A közösségi módosításokhoz online kapcsolat szükséges.</div>'+cButton("Újrapróbálkozás","retry","c-primary")}
 function locked(fn){if(!onlineReady){openC("Közösség",offlineText());return}if(!account){nextView=fn;loginView();return}fn()}
-async function busy(button,fn){if(button?.disabled)return;let seq=modalSeq;if(button)button.disabled=true;try{await fn()}catch(e){if(seq===modalSeq)msg(e.message||"Hiba történt.");}finally{if(button)button.disabled=false}}
+async function busy(button,fn){if(button?.disabled)return;let seq=modalSeq;if(button)button.disabled=true;try{await fn()}catch(e){if(seq===modalSeq){msg(e.message||"Hiba történt.");dlg.scrollTop=0;}}finally{if(button)button.disabled=false}}
 async function refreshData(){
  if(refreshBusy)return;refreshBusy=true;
  try{const r=await rpc("list",{},"");if(!Array.isArray(r.venues))throw Error("Hibás adatválasz.");
@@ -1510,7 +1510,7 @@ const photoKB=n=>Math.round(Number(n)/1000)+" KB";
 function photoURL(x){try{const u=new URL(x);return u.protocol==="https:"&&u.origin===new URL(PAPA_API).origin&&u.pathname.startsWith("/storage/v1/object/sign/papa-photos/")?u.href:""}catch{return ""}}
 async function photoRpc(action,data={}){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);
- try{const res=await fetch(PHOTO_API,{method:"POST",headers:{"apikey":PAPA_KEY,"Content-Type":"application/json"},body:JSON.stringify({action,token:sessionToken,data}),signal:controller.signal});
+ try{const res=await fetch(PHOTO_API,{cache:"no-store",method:"POST",headers:{"apikey":PAPA_KEY,"Content-Type":"application/json"},body:JSON.stringify({action,token:sessionToken,data}),signal:controller.signal});
  let r;try{r=await res.json()}catch{throw Error("A fotószerver nem elérhető.")}
  if(!res.ok||!r.ok)throw Error(r.error||r.message||"A fotófunkció még nincs telepítve.");return r
  }catch(e){if(e.name==="AbortError")throw Error("A fotószerver nem válaszolt.");throw e}finally{clearTimeout(timer)}
@@ -1521,7 +1521,7 @@ function photoCard(item,admin=false,queue=false){
  return '<article class="photo-card">'+(u?'<button type="button" class="photo-image-button" data-photo-action="zoom" data-photo-id="'+esc(item.id)+'"><img loading="lazy" decoding="async" src="'+esc(u)+'" alt="'+esc(title)+'" /></button>':'<div class="photo-empty">A kép nem érhető el.</div>')+'<div class="photo-card-text">'+(item.is_cover&&item.state==="approved"?'<span class="cover-label">Borítókép</span>':"")+(queue?'<strong>' +esc(item.venue_name||"")+'</strong>':"")+'<div>'+esc(title)+'</div>'+(info?'<small>'+info+'</small>':"")+(item.state!=="approved"?'<span class="photo-tag">'+esc(photoStatuses[item.state]||item.state)+'</span>':"")+(admin?'<div class="c-row">'+(item.state==="pending"&&!item.archived?pBtn("Jóváhagyás","approve","c-primary",item.id):"")+(!queue&&item.state==="approved"?(item.is_cover?adminBtn("Borítókép visszavonása","uncover",item.id):adminBtn("Legyen borítókép","cover",item.id)):"")+(["approved","pending"].includes(item.state)?adminBtn("Áthelyezés","move",item.id):"")+pBtn(item.state==="approved"?"Törlés":"Elutasítás / törlés","remove","c-danger",item.id)+'</div>':"")+'</div></article>'
 }
 let photoItems=[];
-async function photoGallery(num,alias=""){
+async function photoGallery(num,alias="",expected=undefined){
  cleanupPhotoPreview();const v=VENUES.find(x=>x.num===num);if(!v)return;photoState={num,alias,view:"gallery"};
  const seq=openC("Fotók · "+v.name,'<div class="c-muted">Képgaléria betöltése…</div>');
  try{const r=await photoRpc("gallery",{num});if(seq!==modalSeq)return;
@@ -1533,6 +1533,12 @@ async function photoGallery(num,alias=""){
  body.innerHTML='<div class="c-row">'+(alias?pBtn("Összes fotó","all"):"")+(account||onlineReady?pBtn(account?"Fotó hozzáadása":"Belépés és fotó hozzáadása","upload-form","c-primary"):"")+'</div>'+(alias?'<div class="c-muted">Korábbi elnevezés: <strong>'+esc(alias)+'</strong></div>':"")+
  '<div class="c-muted">'+items.length+' kép'+(r.signedIn&&items.some(x=>x.state==="pending")?' · saját / adminisztrátori függő képekkel együtt':'')+'</div>'+
  (items.length?'<div class="photo-grid">'+items.map(x=>photoCard(x,r.admin)).join("")+'</div>':'<div class="photo-empty">Még nincs itt fénykép.</div>');
+ if(expected!==undefined){
+ const coverId=photoItems.find(x=>x.is_cover&&x.state==='approved')?.id||null;
+ if(coverId===expected)msg(expected?'A borítókép beállítva.':'Borítókép visszavonva. A fotó megmaradt a galériában.',false);
+ else msg('A galéria más borítót jelez. Frissítsd az oldalt és ellenőrizd a fotókat.');
+ dlg.scrollTop=0;
+ }
  }catch(e){if(seq===modalSeq){body.innerHTML='<div class="c-error">'+esc(e.message)+'</div>'+pBtn("Újrapróbálkozás","back-gallery")}}
 }
 async function photoQueue(){
@@ -1871,9 +1877,14 @@ function photoUploadForm(num,alias=""){
  $("photo-upload-form").onsubmit=e=>{e.preventDefault();const send=$("photo-send"),blob=photoBlob;if(!blob)return;busy(send,async()=>{const year=$("photo-year").value,caption=$("photo-caption").value,historic_name=$("photo-alias").value,image=await blobBase64(blob);if(seq!==modalSeq||!dlg.open)return;await photoRpc("upload",{num,year,caption,historic_name,image});void pendingBadge();cleanupPhotoPreview();if(seq===modalSeq){await photoGallery(num,alias);msg("A fénykép beérkezett, jóváhagyásra vár.",false)}})}
 }
 let popupSerial=0,currentCard=null;
+function coverRetry(card){
+ if(currentCard!==card||!card.popup.isOpen()||card.node.querySelector('.retry-cover'))return;
+ const b=document.createElement('button');b.type='button';b.className='retry-cover c-popup-button';b.textContent='Kép betöltése újra';
+ b.onclick=()=>{b.remove();loadCard(card)};card.node.prepend(b);card.popup.update();
+}
 function fillCover(card,items){
  if(!card||card!==currentCard||!card.popup.isOpen())return;
- const {popup,v,node}=card,cover=items.find(f=>f.state==='approved'&&f.is_cover&&photoURL(f.url));
+ card.node.querySelector('.retry-cover')?.remove();const {popup,v,node}=card,cover=items.find(f=>f.state==='approved'&&f.is_cover&&photoURL(f.url));
  const old=node.querySelector('.venue-cover');
  if(!cover&&!old)return;
  old?.remove();
@@ -1883,27 +1894,30 @@ function fillCover(card,items){
  btn.className='venue-cover';btn.type='button';btn.dataset.photoVenue=v.num;
  btn.setAttribute('aria-label','Képgaléria megnyitása · '+v.name);
  img.alt=v.name+' – borítókép';img.decoding='async';
- img.onerror=()=>{if(node.contains(btn)&&card===currentCard)fillCover(card,[])};
+ img.onerror=()=>{if(node.contains(btn)&&card===currentCard){fillCover(card,[]);coverRetry(card)}};
  img.src=photoURL(cover.url);btn.append(img);node.prepend(btn);
  }
  popup.update();
 }
 async function loadCard(card){
  const serial=++popupSerial;
- try{const r=await photoRpc('gallery',{num:card.v.num});if(serial===popupSerial)fillCover(card,r.items||[])}catch{}
+ try{
+ const r=await photoRpc('gallery',{num:card.v.num});
+ if(serial===popupSerial)fillCover(card,r.items||[]);
+ }catch{if(serial===popupSerial&&currentCard===card&&mapPhotos.has(String(card.v.num)))coverRetry(card)}
 }
 function bindVenueCard(marker,v){
  const node=document.createElement('div');node.innerHTML=createPopupHtml(v);
  node.querySelector('.view-history')?.addEventListener('click',()=>openHistory(v,true));
  marker.bindPopup(node,{maxWidth:280,className:'venue-popup',autoPanPadding:[12,12]});
  marker.on('popupopen',e=>{
- map.getContainer().classList.add('showing-card');
+ clearTimeout(historyHoverTimer);map.getContainer().classList.add('showing-card');
  currentCard={popup:e.popup,v,node};
- if(mapPhotos.has(String(v.num))||$('photo-choice').disabled)loadCard(currentCard);
+ loadCard(currentCard);
  });
  marker.on('popupclose',e=>{
  if(currentCard?.popup===e.popup){map.getContainer().classList.remove('showing-card');currentCard=null;popupSerial++}
- node.querySelector('.venue-cover')?.remove();e.popup.getElement()?.classList.remove('has-venue-cover');
+ node.querySelector('.retry-cover')?.remove();node.querySelector('.venue-cover')?.remove();e.popup.getElement()?.classList.remove('has-venue-cover');
  });
 }
 function photoZoom(id){
@@ -2087,7 +2101,7 @@ function paintPhotoRow(row,v){
  const dot=document.createElement('span');dot.className='photo-dot list-photo';dot.dataset.galleryNum=v.num;dot.title=count+' fotó · Képgaléria';dot.setAttribute('aria-label',dot.title);row.appendChild(dot);
 }
 $('photo-choice').onchange=()=>{updateView();fitAllVisible()};
-$('about-site').onclick=()=>openC('Az oldalról','<div class="c-card"><strong>Pápa vendéglátóhelyei</strong><p>A térkép a város mai és egykori vendéglátóhelyeit gyűjti össze. A helyek adatai közösségi javaslatokkal pontosíthatók, így előfordulhatnak hiányok és tévedések.</p><p>A kamera megnyitja a nyilvános fotókat. A sárga szám az ugyanott működő hely korábbi neveit jelzi. A kereső ezekre is keres.</p><p>Javítást vagy fotót bejelentkezve küldhetsz be. A javaslatokat az adminisztrátor ellenőrzi. Csak olyan képet küldj, amelyet jogosult vagy közzétenni. A jóváhagyott kép mellett a beküldő neve látható.</p><p>Hibát a hely adatlapján az „Adatok ellenőrzése / javaslat” gombbal jelezhetsz.</p></div>');
+$('about-site').onclick=()=>openC('Az oldalról','<div class="c-card"><strong>Pápa vendéglátóhelyei</strong><small>Felület · 2027.01.01 / B2</small><p>A térkép a város mai és egykori vendéglátóhelyeit gyűjti össze. A helyek adatai közösségi javaslatokkal pontosíthatók, így előfordulhatnak hiányok és tévedések.</p><p>A kamera megnyitja a nyilvános fotókat. A sárga szám az ugyanott működő hely korábbi neveit jelzi. A kereső ezekre is keres.</p><p>Javítást vagy fotót bejelentkezve küldhetsz be. A javaslatokat az adminisztrátor ellenőrzi. Csak olyan képet küldj, amelyet jogosult vagy közzétenni. A jóváhagyott kép mellett a beküldő neve látható.</p><p>Hibát a hely adatlapján az „Adatok ellenőrzése / javaslat” gombbal jelezhetsz.</p></div>');
 let pendingSeq=0;
 async function pendingBadge(){
  const seq=++pendingSeq;if(!account?.admin)return;
@@ -2185,8 +2199,22 @@ async function manageClick(a,key){
  await manager('move',{num:src.num,revision:src._revision,dest:dest.num,targetRevision:dest._revision,photo:f.id,state:f.state});await refreshPhotoCounts();if(currentCard)loadCard(currentCard);return photoGallery(dest.num);
  }
  if(a==='cover'||a==='uncover'){
- const src=findPlace(photoState.num);
- await manager(a,{num:src.num,revision:src._revision,photo:key,state:'approved'});return backPhotos();
+ const src=findPlace(photoState.num),seq=modalSeq,alias=photoState.alias;
+ if(!src||!src._revision)throw Error('A hely adatai nem frissek. Használd a Frissítés gombot.');
+ const expected=a==='cover'?key:null;
+ if(body.dataset.coverBusy===String(seq))return;
+ body.dataset.coverBusy=String(seq);
+ try{
+ const result=await manager(a,{num:src.num,revision:src._revision,photo:key,state:'approved'});
+ if(currentCard?.v.num===src.num){
+ popupSerial++;
+ fillCover(currentCard,photoItems.map(x=>({...x,is_cover:x.id===expected})));
+ }
+ if(seq===modalSeq&&dlg.open)return await photoGallery(src.num,alias,expected);
+ }catch(e){
+ if(a==='uncover'&&/ismeretlen művelet/i.test(e.message))throw Error('A szerver még nem ismeri a visszavonást. Futtasd a papa_borito_javitas.sql fájlt a Supabase SQL Editorban.');
+ throw e;
+ }finally{if(body.dataset.coverBusy===String(seq))delete body.dataset.coverBusy}
  }
 }
 body.addEventListener('click',e=>{const b=e.target.closest('[data-management]');if(b)busy(b,()=>manageClick(b.dataset.management,b.dataset.key))});
