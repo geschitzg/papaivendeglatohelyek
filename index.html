@@ -973,7 +973,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
 @media(max-width:480px){.photo-grid{grid-template-columns:1fr}.photo-image-button img{height:180px}}
 </style>
 <style>#category-filters button {max-width:100%;white-space:normal;line-height:1.35} #category-filters button > span, #category-filters button > b {flex-shrink:0}</style>
-</head>
+<style>
+.photo-dot{display:inline-grid;place-items:center;position:relative;background:#fff;color:#0f3658;width:17px;height:17px;border-radius:50%;box-shadow:0 1px 4px #0f172a66;flex:none;vertical-align:middle}
+.photo-dot::before,.photo-dot::after{content:"";position:absolute}
+.photo-dot::before{width:11px;height:8px;top:5px;border-radius:2px;background:currentColor}
+.photo-dot::after{width:5px;height:5px;top:6.5px;border-radius:50%;box-sizing:border-box;border:1.2px solid white;box-shadow:0 -4px 0 -1px currentColor}
+.custom-marker-icon .photo-dot{position:absolute;left:-9px;bottom:-8px;cursor:pointer;z-index:2}
+.custom-marker-icon .photo-dot:hover{transform:scale(1.16);color:#0369a1}
+.leaflet-marker-icon:has(.photo-dot:hover){z-index:9999!important}
+</style></head>
 <body>
 <dialog id="community-dialog" aria-labelledby="community-title">
  <div class="c-head"><strong id="community-title">Közösség</strong><button id="community-close" aria-label="Bezárás" style="color:white;font-size:23px;line-height:1">×</button></div>
@@ -1123,6 +1131,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7c3aed]"></span>Diszkók &amp; Klubok &amp; Bárok</div>
         <div class="flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#b45309]"></span>Büfék</div>
         <div class="flex items-center gap-1.5"><span class="w-3.5 h-3.5 rounded-full bg-[#0f172a] text-white text-[9px] flex items-center justify-center font-bold leading-none">✝</span>Bezárt / Megszűnt</div>
+        <div class="flex items-center gap-1.5"><span class="photo-dot" aria-hidden="true"></span>Van fotó</div>
       </div>
       <p class="mt-2 text-[10px] text-slate-500">A korábbi nevek külön megszűnt egységként szerepelnek, azonos térképi ponton. <span id="public-updated"></span></p>
     </div>
@@ -1194,7 +1203,34 @@ function renderCategoryFilters(){
    b.onclick=()=>{let now=Date.now();if(catClick?.id===id&&now-catClick.at<430){activeCategories.clear();activeCategories.add(id);catClick=null}else{catClick={id,at:now};activeCategories.has(id)?activeCategories.delete(id):activeCategories.add(id)}renderCategoryFilters();updateView()};el.appendChild(b);
  });
 }
-function createMarkerIcon(v){const cat=CATEGORIES[v.category],count=names(v).length;return L.divIcon({className:"",html:'<div class="custom-marker-icon'+(count?' has-history':'')+'" style="background-color:'+cat.color+'">'+(v.category==="uncertain"?"✝":esc(v.num))+(count?'<span class="marker-history-count" aria-hidden="true">+'+count+'</span>':'')+'</div>',iconSize:[markerSize,markerSize],iconAnchor:[markerSize/2,markerSize/2],popupAnchor:[0,-markerSize/2-1]})}
+let mapPhotos=new Map(), photoCountSeq=0;
+function mapPhotoBadge(v){
+ const n=mapPhotos.get(String(v.num));
+ return n?'<span class="photo-dot" data-gallery-num="'+esc(v.num)+'" title="'+n+' fotó · Képgaléria"></span>':'';
+}
+function applyMapPhotos(next){
+ const old=mapPhotos;mapPhotos=next;
+ for(const v of VENUES){
+  const k=String(v.num),entry=rowCache.get(v.num);
+  if(entry&&old.get(k)!==next.get(k))entry.marker.setIcon(createMarkerIcon(v));
+ }
+}
+async function refreshPhotoCounts(){
+ const seq=++photoCountSeq,ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),12000);
+ try{
+ const res=await fetch(new URL("papa_photo_counts",PAPA_API),{method:"POST",headers:{apikey:PAPA_KEY,"Content-Type":"application/json"},body:"{}",signal:ctrl.signal});
+ if(!res.ok)throw Error("Fotójelzések: HTTP "+res.status);
+ const data=await res.json();
+ if(seq===photoCountSeq&&data&&typeof data==="object"&&!Array.isArray(data))applyMapPhotos(new Map(Object.entries(data).filter(([,n])=>Number.isSafeInteger(n)&&n>0)));
+ }catch(err){if(seq===photoCountSeq)console.warn("A fotójelzések nem tölthetők be.",err)}
+ finally{clearTimeout(timeout)}
+}
+document.addEventListener("click",e=>{
+ const dot=e.target.closest?.("[data-gallery-num]");if(!dot)return;
+ e.preventDefault();e.stopPropagation();clearTimeout(historyHoverTimer);closeHistory();map?.closePopup();photoGallery(dot.dataset.galleryNum);
+},true);
+document.addEventListener("pointerover",e=>{if(e.target.closest?.("[data-gallery-num]"))clearTimeout(historyHoverTimer)},true);
+function createMarkerIcon(v){const cat=CATEGORIES[v.category],count=names(v).length;return L.divIcon({className:"",html:'<div class="custom-marker-icon'+(count?' has-history':'')+'" style="background-color:'+cat.color+'">'+(v.category==="uncertain"?"✝":esc(v.num))+(count?'<span class="marker-history-count" aria-hidden="true">+'+count+'</span>':'')+mapPhotoBadge(v)+'</div>',iconSize:[markerSize,markerSize],iconAnchor:[markerSize/2,markerSize/2],popupAnchor:[0,-markerSize/2-1]})}
 function badges(v){return '<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">'+esc(CATEGORIES[v.category].label)+'</span>'+(v.alcoholStatus==="yes"?'<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">🍺 Alkohol</span>':"")+(v.lateStatus==="yes"?'<span class="inline-block text-[10px] font-medium px-1.5 py-0.5 rounded bg-indigo-100 text-indigo-800">🌙 22:00+</span>':"")+(names(v).length?'<span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded bg-blue-100 text-blue-800">+'+names(v).length+' korábbi név</span>':"")}
 function createPopupHtml(v){
  let html='<div class="text-slate-800"><div class="flex flex-wrap gap-1.5 mb-2">'+badges(v)+'</div><h3 class="text-sm font-bold text-slate-900 leading-snug">'+esc(v.name)+'</h3><p class="text-xs text-slate-600 mt-0.5">'+esc(v.address&&v.address!=="-"?v.address:"Cím nincs rögzítve")+'</p>';
@@ -1220,7 +1256,7 @@ function updateView(){
   const marker=L.marker([v.lat,v.lng],{icon:createMarkerIcon(v),title:v.name+(names(v).length?" · "+names(v).length+" korábbi név":"")}).addTo(markersLayer);marker.bindPopup(createPopupHtml(v),{maxWidth:280});marker.bindTooltip(esc(v.name)+(names(v).length?'<br><small>+'+names(v).length+' korábbi név</small>':""));
   marker.on("popupopen",e=>e.popup.getElement()?.querySelector(".view-history")?.addEventListener("click",()=>openHistory(v,true)));
   marker.on("click",()=>{selectVenue(v.num,true);if(names(v).length)openHistory(v,false,true)});
-  if(names(v).length){marker.on("mouseover",()=>{if(!historyFocus&&!map._popup?.isOpen()&&Date.now()>=historyHoverUntil&&matchMedia("(hover: hover) and (pointer: fine)").matches&&!pick){clearTimeout(historyHoverTimer);historyHoverTimer=setTimeout(()=>openHistory(v,false,false),300)}});marker.on("mouseout",()=>clearTimeout(historyHoverTimer))}
+  if(names(v).length){marker.on("mouseover",ev=>{if(ev.originalEvent?.target?.closest?.("[data-gallery-num]"))return;if(!historyFocus&&!map._popup?.isOpen()&&Date.now()>=historyHoverUntil&&matchMedia("(hover: hover) and (pointer: fine)").matches&&!pick){clearTimeout(historyHoverTimer);historyHoverTimer=setTimeout(()=>openHistory(v,false,false),300)}});marker.on("mouseout",()=>clearTimeout(historyHoverTimer))}
   const row=document.createElement("button");row.type="button";row.dataset.venue=v.num;row.className="w-full p-2.5 rounded-xl bg-white hover:bg-blue-50/70 border border-slate-200/80 transition flex items-start gap-2.5 shadow-sm text-left group";
   row.innerHTML='<span class="w-7 h-7 rounded-full text-white text-[11px] font-bold flex items-center justify-center shrink-0 mt-0.5" style="background-color:'+CATEGORIES[v.category].color+'">'+(v.category==="uncertain"?"✝":esc(v.num))+'</span><div class="min-w-0 flex-1"><div class="text-xs font-bold text-slate-900 group-hover:text-blue-700">'+esc(v.name)+'</div><div class="text-[11px] text-slate-500 mt-0.5">'+esc(v.address&&v.address!=="-"?v.address:"")+'</div><div class="mt-1 flex items-center gap-1 flex-wrap">'+badges(v)+'</div></div>';
   row.onclick=()=>{selectVenue(v.num);closeMobileSidebar();if(names(v).length)openHistory(v,true);else{map.flyTo([v.lat,v.lng],Math.max(map.getZoom(),16),{duration:.5});setTimeout(()=>marker.openPopup(),510)}};
@@ -1357,7 +1393,7 @@ async function refreshData(){
    const serial=JSON.stringify(ordered);
    if(lastData!==serial){lastData=serial;closeHistory();map?.closePopup();for(const e of rowCache.values()){markersLayer?.removeLayer(e.marker);e.row.remove()}rowCache.clear();
      VENUES.splice(0,VENUES.length,...ordered);renderCategoryFilters();updateView();}
-   onlineReady=true;$("community-state").textContent="● Online nyilvántartás";$("community-state").style.color="#15803d";
+   onlineReady=true;void refreshPhotoCounts();$("community-state").textContent="● Online nyilvántartás";$("community-state").style.color="#15803d";
  }catch(e){onlineReady=false;$("community-state").textContent="○ Mentett nézet · offline";$("community-state").style.color="#64748b";$("community-state").title=e.message}
  finally{refreshBusy=false}
 }
@@ -1462,7 +1498,10 @@ async function photoGallery(num,alias=""){
  cleanupPhotoPreview();const v=VENUES.find(x=>x.num===num);if(!v)return;photoState={num,alias,view:"gallery"};
  const seq=openC("Fotók · "+v.name,'<div class="c-muted">Képgaléria betöltése…</div>');
  try{const r=await photoRpc("gallery",{num});if(seq!==modalSeq)return;
- photoItems=r.items||[];const items=alias?photoItems.filter(x=>x.historic_name===alias):photoItems;
+ photoItems=r.items||[];
+ const count=photoItems.filter(x=>x.state==="approved").length,counts=new Map(mapPhotos);
+ if(count)counts.set(String(num),count);else counts.delete(String(num));applyMapPhotos(counts);
+ const items=alias?photoItems.filter(x=>x.historic_name===alias):photoItems;
  body.innerHTML='<div class="c-row">'+(alias?pBtn("Összes fotó","all"):"")+(account||onlineReady?pBtn(account?"Fotó hozzáadása":"Belépés és fotó hozzáadása","upload-form","c-primary"):"")+'</div>'+(alias?'<div class="c-muted">Korábbi elnevezés: <strong>'+esc(alias)+'</strong></div>':"")+
  '<div class="c-muted">'+items.length+' kép'+(r.signedIn&&items.some(x=>x.state==="pending")?' · saját / adminisztrátori függő képekkel együtt':'')+'</div>'+
  (items.length?'<div class="photo-grid">'+items.map(x=>photoCard(x,r.admin)).join("")+'</div>':'<div class="photo-empty">Még nincs itt fénykép.</div>');
@@ -1815,7 +1854,7 @@ body.addEventListener("click",e=>{const b=e.target.closest("[data-photo-action]"
   if(action==="back-view")return photoState.view==="queue"?photoQueue():photoGallery(photoState.num,photoState.alias);
   if(action==="upload-form")return photoUploadForm(photoState.num,photoState.alias);
   if(action==="zoom")return photoZoom(id);
-  if(action==="approve"||action==="remove"){if(action==="remove"&&!confirm("Biztosan eltávolítod a képet?"))return;await photoRpc(action,{id});if(photoState.view==="queue")await photoQueue();else await photoGallery(photoState.num,photoState.alias);msg(action==="approve"?"A kép nyilvánossá vált.":"A képet eltávolítottuk.",false)}
+  if(action==="approve"||action==="remove"){if(action==="remove"&&!confirm("Biztosan eltávolítod a képet?"))return;await photoRpc(action,{id});void refreshPhotoCounts();if(photoState.view==="queue")await photoQueue();else await photoGallery(photoState.num,photoState.alias);msg(action==="approve"?"A kép nyilvánossá vált.":"A képet eltávolítottuk.",false)}
  });
 });
 document.addEventListener("click",e=>{const b=e.target.closest("[data-photo-venue]");if(b){e.preventDefault();e.stopPropagation();photoGallery(b.dataset.photoVenue)}});
